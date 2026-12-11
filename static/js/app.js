@@ -1,3 +1,4 @@
+const SHOW_DOCS=false; // true = show the ERD & data dictionary page in the sidebar and search (the #/docs page itself is kept)
 /* NileKitchen Supply – front end. Talks to the Flask API (/api/...) which stores everything in SQL Server. */
 // Field spec: type[:arg][flags]  types t n d dt b e fk:Table en:A|B  flags * required ! unique ~ read-only/derived
 const S={
@@ -351,8 +352,39 @@ nasr city|مدينة نصر
 new cairo|القاهرة الجديدة
 maadi|المعادي
 sheikh zayed|الشيخ زايد
-6th of october|6 أكتوبر`.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]}));
+6th of october|6 أكتوبر
+columns|الأعمدة
+show columns|إظهار الأعمدة
+show all columns|إظهار كل الأعمدة
+row density|كثافة الصفوف
+comfortable rows|صفوف مريحة
+compact rows|صفوف مضغوطة
+needs attention|يحتاج إلى اهتمام
+trends & breakdowns|الاتجاهات والتفاصيل
+egp|ج.م
+live status · not affected by the period filter|الحالة الحالية · لا تتأثر بفلتر الفترة
+nothing needs attention right now.|لا شيء يحتاج إلى اهتمام الآن.
+expired batches with stock|دفعات منتهية الصلاحية وما زال بها مخزون
+expiring within 7 days|تنتهي صلاحيتها خلال 7 أيام
+overdue invoices|فواتير متأخرة السداد
+failed temperature checks|فحوصات حرارة غير ناجحة
+late orders|طلبات متأخرة
+items below reorder level|أصناف أقل من حد إعادة الطلب
+restock soon|يلزم إعادة التخزين قريباً
+delivered without a passed check|سُلّمت دون فحص ناجح
+click to view records|اضغط لعرض السجلات
+last 30 days vs previous 30|آخر 30 يوماً مقابل 30 يوماً السابقة
+last 30 days|آخر 30 يوماً
+previous 30 days|الـ 30 يوماً السابقة
+selected period|الفترة المحددة
+previous period|الفترة السابقة
+new|جديد
+up|ارتفاع
+down|انخفاض
+no change|دون تغيير
+trend over time|الاتجاه عبر الزمن`.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]}));
 const PAT=[
+[/^vs previous (\d+) days$/,m=>'مقارنة بالـ '+m[1]+' يوماً السابقة'],[/^([\d.,]+) units$/,m=>m[1]+' وحدة'],[/^(\d+) out of stock$/,m=>m[1]+' نفد من المخزون'],[/^oldest due (.+)$/,m=>'الأقدم موعده '+m[1]],[/^alert: (.+)$/i,m=>'تنبيه: '+L(m[1])],
 [/^search (.+)…$/i,m=>'ابحث في '+L(m[1])+'…'],[/^add (.+)$/i,m=>'إضافة '+(SING[m[1]]||L(m[1]))],[/^edit (.+)$/i,m=>'تعديل '+(SING[m[1]]||L(m[1]))],
 [/^no (.+) yet\.$/i,m=>'لا توجد '+L(m[1])+' بعد.'],[/^(\d+) records?$/,m=>m[1]+' سجل'],[/^(\d+) of (\d+)$/,m=>m[1]+' من '+m[2]],[/^(\d+) days left$/,m=>'متبقي '+m[1]+' يوم'],
 [/^purchase order #(\d+)$/i,m=>'طلب توريد رقم '+m[1]],[/^([\d.,]+) EGP$/,m=>m[1]+' ج.م'],[/^from dashboard: (.+)$/i,m=>'من لوحة المؤشرات: '+L(m[1])],
@@ -368,6 +400,9 @@ const trN=n=>{if(n.nodeType==3){const m=n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)
 
 /* ---- icons (inline SVG, no dependencies) ---- */
 const P={
+columns:'M4 4h16v16H4zM9.5 4v16M14.5 4v16',
+comfy:'M4 6h16M4 12h16M4 18h16',
+compact:'M4 4.5h16M4 8.5h16M4 12.5h16M4 16.5h16M4 20.5h16',
 chev:'M6 9l6 6 6-6',
 dashboard:'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
 store:'M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3',
@@ -428,7 +463,7 @@ const toast=(m,err)=>{const t=$('#toast');t.innerHTML=ic(err?'alert':'check',18)
  t.className=err?'err':'';/* popover = top layer, so the toast stays above open dialogs */
  if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}requestAnimationFrame(()=>t.classList.add('show'));
  t.h=setTimeout(()=>{t.classList.remove('show');t.h2=setTimeout(()=>t.hidePopover?.(),250)},3400)};
-const close=()=>$('#dlg').close();
+const close=async()=>{const d=$('#dlg');if(d._dirty?.()&&!await ask('You have unsaved changes. Discard them?','Discard',1,'Discard changes?'))return;d._dirty=null;d.close()};
 const wire=()=>$('#dlg').querySelectorAll('[data-x]').forEach(b=>b.onclick=close);
 function ask(msg,ok='Confirm',danger,title='Please confirm'){return new Promise(res=>{const d=$('#cfm');
  d.innerHTML=`<div><h2 id="ct">${esc(title)}</h2><p class="msg" id="cm">${msg}</p><form method="dialog" class="foot"><button class="btn ghost" value="0" autofocus>Cancel</button><button class="btn${danger?' danger':''}" value="1">${esc(ok)}</button></form></div>`;
@@ -441,22 +476,23 @@ function fitTbl(){const c=document.querySelector('#tbl.flush');if(!c)return;
  c.style.setProperty('--tbl-h',Math.max(260,innerHeight-(c.getBoundingClientRect().top+scrollY)-gap)+'px');
  if(!c._sc){c._sc=1;c.addEventListener('scroll',()=>c.classList.toggle('scrolled',c.scrollTop>2),{passive:true})}}
 addEventListener('resize',fitTbl);
-function entity(t,P=new URLSearchParams()){const e=S[t];let sort={k:null,d:1};
- const DF=DATEF[t],flt=[...P].filter(([k])=>k!='w'&&e.cols[k]),wd=P.get('w')&&CFG.w.find(x=>x.id==P.get('w')),keys=wd&&wd.t=='kpi'&&DS[wd.ds]?.tbl==t?new Set(rowsOf(wd).map(r=>String(r._k))):null,
-  un=k=>{const q=new URLSearchParams(P);q.delete(k);const x=q.toString();return`#/${t}${x?'?'+x:''}`},
+function entity(t,P=new URLSearchParams()){const e=S[t];let sort=getSort(t);const hid=hidCols(t),cols=()=>{const v=e.ks.filter(k=>!hid.has(k));return v.length?v:e.ks};document.documentElement.dataset.dens=getDens();
+ const DF=DATEF[t],flt=[...P].filter(([k])=>k!='w'&&e.cols[k]),wd=P.get('w')&&CFG.w.find(x=>x.id==P.get('w')),dv=P.get('dv'),sv=P.get('sv'),al=P.get('a')&&ALERTS.find(x=>x.id==P.get('a')&&x.tbl==t),wk=wd&&wd.t!='fefo'&&DS[wd.ds]?.tbl==t?wd:null,
+  keys=wk?new Set(rowsOf(wk).filter(r=>(dv==null||String(r[wk.dim]??'–')==dv)&&(sv==null||String(r[wk.by]??'–')==sv)).map(r=>String(r._k))):al?new Set(al.rows().map(r=>String(key(t,r)))):null,
+  un=k=>{const q=new URLSearchParams(P);q.delete(k);if(k=='w'){q.delete('dv');q.delete('sv')}const x=q.toString();return`#/${t}${x?'?'+x:''}`},
   chip=(l,k)=>`<span class="chip">${l}<a href="${un(k)}" aria-label="Remove filter">×</a></span>`,
-  chips=flt.length||keys?`<div class="chips">${flt.map(([k,v])=>chip(`${esc(nice(k,t))}: ${plain(fmt(t,k,v))}`,k)).join('')}${keys?chip(`From dashboard: ${esc(wd.title)}`,'w'):''}</div>`:'';
- $('#view').innerHTML=`<div class="bar"><div class="search">${ic('search',16)}<input id="q" type="search" placeholder="Search ${esc(e.name.toLowerCase())}…" aria-label="Search ${esc(e.name.toLowerCase())}"></div>${DF?rangeHTML():''}<select id="srt" class="srt" aria-label="Sort by"><option value="">Sort by…</option>${e.ks.map(k=>`<option value="${k}:1">${nice(k,t)} ↑</option><option value="${k}:-1">${nice(k,t)} ↓</option>`).join('')}</select><span class="meta" id="cnt"></span><button class="btn" id="add">${ic('plus',16)}Add ${esc(e.name.toLowerCase())}</button></div>${chips}<div class="card flush" id="tbl"></div>`;
- const draw=()=>{$('#srt').value=sort.k?sort.k+':'+sort.d:'';const q=$('#q').value.toLowerCase().trim(),all=rows(t);
-  let R=all.filter(r=>(!keys||keys.has(String(key(t,r))))&&flt.every(([k,v])=>String(r[k])==v)&&(!DF||inR(r[DF]))&&(!q||e.ks.map(k=>plain(fmt(t,k,r[k]))).join(' ').toLowerCase().includes(q)));
-  if(sort.k){const v=r=>(e.cols[sort.k]?.type=='n'||sort.k==e.id)?Number(r[sort.k]):plain(fmt(t,sort.k,r[sort.k])).toLowerCase();
+  chips=flt.length||keys?`<div class="chips">${flt.map(([k,v])=>chip(`${esc(nice(k,t))}: ${plain(fmt(t,k,v))}`,k)).join('')}${keys?(wk?chip(`From dashboard: ${esc(wk.title)}${dv!=null?' › '+esc(dv)+(sv!=null?' › '+esc(sv):''):''}`,'w'):chip(`Alert: ${esc(al.title)}`,'a')):''}</div>`:'';
+ $('#view').innerHTML=`<div class="bar"><div class="search">${ic('search',16)}<input id="q" type="search" placeholder="Search ${esc(e.name.toLowerCase())}…" aria-label="Search ${esc(e.name.toLowerCase())}"></div>${DF?rangeHTML():''}<select id="srt" class="srt" aria-label="Sort by"><option value="">Sort by…</option>${e.ks.map(k=>`<option value="${k}:1">${nice(k,t)} ↑</option><option value="${k}:-1">${nice(k,t)} ↓</option>`).join('')}</select>${toolsHTML(t,hid)}<button type="button" class="btn ghost" id="csv" title="Export CSV (current view)">${ic('download',16)}CSV</button><span class="meta" id="cnt"></span><button class="btn" id="add">${ic('plus',16)}Add ${esc(e.name.toLowerCase())}</button></div>${chips}<div class="card flush" id="tbl"></div>`;
+ const draw=()=>{setSort(t,sort);$('#srt').value=sort.k?sort.k+':'+sort.d:'';const q=$('#q').value.toLowerCase().trim(),all=rows(t),vis=cols();
+  let R=all.filter(r=>(!keys||keys.has(String(key(t,r))))&&flt.every(([k,v])=>String(r[k])==v)&&(!DF||inR(r[DF]))&&(!q||vis.map(k=>plain(fmt(t,k,r[k]))).join(' ').toLowerCase().includes(q)));
+  if(sort.k&&!e.ks.includes(sort.k))sort={k:null,d:1};if(sort.k){const v=r=>(e.cols[sort.k]?.type=='n'||sort.k==e.id)?Number(r[sort.k]):plain(fmt(t,sort.k,r[sort.k])).toLowerCase();
    R=[...R].sort((a,b)=>{const x=v(a),y=v(b);return(x<y?-1:x>y?1:0)*sort.d})}
-  $('#cnt').textContent=(q||flt.length||keys||(DF&&rng()))?`${R.length} of ${all.length}`:`${all.length} record${all.length==1?'':'s'}`;
-  $('#tbl').innerHTML=R.length?`<table><caption class="sr">${esc(e.name)}</caption><thead><tr>${e.ks.map(k=>`<th class="${cls(t,k)}${sort.k==k?(sort.d>0?' asc':' desc'):''}" data-s="${k}" tabindex="0" aria-sort="${sort.k==k?(sort.d>0?'ascending':'descending'):'none'}">${nice(k,t)}</th>`).join('')}<th class="act"></th></tr></thead><tbody>${R.map(r=>`<tr>${e.ks.map(k=>`<td class="${cls(t,k)}" data-l="${L(nice(k,t))}">${k==(e.lab||e.id)&&e.auto&&r[k]!=null?lk(t,key(t,r),r[k]):fmt(t,k,r[k])}</td>`).join('')}<td class="act" data-k="${key(t,r)}">${t=='Purchase_Order'?abtn('v','View details','eye'):''}${abtn('e','Edit','edit')}${abtn('d','Delete','trash','d')}</td></tr>`).join('')}</tbody></table>`
-   :`<div class="empty">${ic('inbox',34)}<p>${all.length?'No records match.':`No ${esc(e.name.toLowerCase())} yet.`}</p>${all.length?'':`<button class="btn" data-a="add">${ic('plus',16)}Add the first one</button>`}</div>`;fitTbl()};
- $('#srt').onchange=ev=>{const[k,d]=ev.target.value.split(':');sort=k?{k,d:+d}:{k:null,d:1};draw()};if(DF)rangeWire(draw);draw();$('#q').oninput=draw;$('#add').onclick=()=>form(t);
+  CSVR={t,R,vis};$('#cnt').textContent=(q||flt.length||keys||(DF&&rng()))?`${R.length} of ${all.length}`:`${all.length} record${all.length==1?'':'s'}`;
+  $('#tbl').innerHTML=R.length?`<table><caption class="sr">${esc(e.name)}</caption><thead><tr>${vis.map(k=>`<th class="${cls(t,k)}${sort.k==k?(sort.d>0?' asc':' desc'):''}" data-s="${k}" tabindex="0" aria-sort="${sort.k==k?(sort.d>0?'ascending':'descending'):'none'}">${nice(k,t)}</th>`).join('')}<th class="act"></th></tr></thead><tbody>${R.map(r=>`<tr>${vis.map(k=>`<td class="${cls(t,k)}" data-l="${L(nice(k,t))}">${k==(e.lab||e.id)&&e.auto&&r[k]!=null?lk(t,key(t,r),r[k]):fmt(t,k,r[k])}</td>`).join('')}<td class="act" data-k="${key(t,r)}">${t=='Purchase_Order'?abtn('v','View details','eye'):''}${abtn('e','Edit','edit')}${abtn('d','Delete','trash','d')}</td></tr>`).join('')}</tbody></table>`
+   :`<div class="empty">${ic('inbox',34)}<p>${all.length?'No records match.':`No ${esc(e.name.toLowerCase())} yet.`}</p>${all.length?'':`<button class="btn" data-a="add">${ic('plus',16)}Add the first one</button>`}</div>`;;$('#tbl').classList.toggle('rowlink',e.auto&&R.length>0);markQ($('#tbl'),q);fitTbl()};
+ $('#srt').onchange=ev=>{const[k,d]=ev.target.value.split(':');sort=k?{k,d:+d}:{k:null,d:1};draw()};if(DF)rangeWire(draw);draw();wireTools(t,hid,draw);$('#q').oninput=draw;$('#add').onclick=()=>form(t);
  $('#tbl').onclick=ev=>{const s=ev.target.closest('th[data-s]');if(s){const k=s.dataset.s;sort=sort.k==k?{k,d:-sort.d}:{k,d:1};return draw()}
-  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='add')return form(t);
+  if(!ev.target.closest('a,button,[data-a]')){const tr=ev.target.closest('tbody tr'),rk=tr?.querySelector('td.act')?.dataset.k;if(rk!=null&&e.auto&&!String(getSelection())){location.hash='#/'+t+'/'+encodeURIComponent(rk)}return}const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a=='add')return form(t);
   const k=b.closest('td').dataset.k;a=='e'?form(t,find(t,k)):a=='d'?del(t,k):po(k)};
  $('#tbl').onkeydown=ev=>{if((ev.key=='Enter'||ev.key==' ')&&ev.target.matches('th[data-s]')){ev.preventDefault();ev.target.click()}}}
 
@@ -471,6 +507,7 @@ function form(t,r){const e=S[t],isNew=!r;r=r||{};
  $('#dlg').showModal();wire();
  $('#dlg').querySelector('.grid input:not(:disabled),.grid select:not(:disabled)')?.focus();if(t=='Return'){const sync=()=>{const b=find('Inventory_Batch',$('#f_batch_id').value);$('#f_item_id').value=b?b.item_id:''};$('#f_batch_id').onchange=sync;sync()}
  if(t=='PurchaseOrderItems'&&isNew)$('#f_item_id').onchange=()=>{const s=rows('SupplierItems').filter(x=>x.item_id==$('#f_item_id').value).sort((a,b)=>b.is_preferred-a.is_preferred)[0];if(s&&!$('#f_unit_price').value)$('#f_unit_price').value=s.unit_cost};
+ {const fr=$('#frm'),snap=()=>[...fr.elements].map(x=>x.type=='checkbox'?x.checked:x.value).join('\u0001'),s0=snap();$('#dlg')._dirty=()=>snap()!==s0}
  $('#frm').onsubmit=async ev=>{ev.preventDefault();const o={...r};
   for(const f in e.cols){const c=e.cols[f],el=$('#f_'+f);let v=c.type=='b'?+el.checked:el.value;if(v!==''&&(c.type=='fk'||c.type=='n'))v=Number(v);o[f]=v===''?null:v}
   if(t=='Return')o.item_id=find('Inventory_Batch',o.batch_id)?.item_id??null;
@@ -481,7 +518,7 @@ function form(t,r){const e=S[t],isNew=!r;r=r||{};
   if(t=='Inventory_Batch'&&o.expiry_date&&o.received_at&&o.expiry_date<o.received_at.slice(0,10))return bad('Expiry date cannot be before the received date.','expiry_date');
   if(t=='Delivery'){const per=rows('PurchaseOrderItems').some(l=>l.po_id==o.po_id&&find('Item',l.item_id)?.is_perishable),v=find('Delivery_Vehicle',o.vehicle_id);
    if(per&&v&&!v.has_refrigeration&&!await ask('This order has perishable items but the vehicle has no refrigeration. Save anyway?','Save anyway',0,'No refrigeration'))return}
-  try{await call(isNew?'POST':'PUT',isNew?`/api/${t}`:`/api/${t}/${key(t,r)}`,o);await loadAll();close();toast(isNew?'Record added':'Changes saved');go()}catch(x){bad(x.message)}}}
+  try{await call(isNew?'POST':'PUT',isNew?`/api/${t}`:`/api/${t}/${key(t,r)}`,o);await loadAll();$('#dlg')._dirty=null;close();toast(isNew?'Record added':'Changes saved');go()}catch(x){bad(x.message)}}}
 
 async function del(t,k){const refs=[];for(const T in S)for(const f in S[T].cols){const c=S[T].cols[f];if(c.type=='fk'&&c.arg==t){const n=rows(T).filter(x=>x[f]==k).length;if(n)refs.push(`${n} in ${S[T].name.toLowerCase()}`)}}
  if(refs.length)return toast('Can’t delete: still used by '+refs.join(', ')+'.',1);
@@ -519,7 +556,7 @@ const ssub=(t,r)=>t=='Purchase_Order'?[ctx(r.po_id).R,lab('Branches',r.branch_id
 const sidx=()=>IDX||(IDX=[['Restaurants','Restaurants'],['Purchase_Order','Orders'],['Item','Items'],['Supplier','Suppliers']].map(([t,g])=>({t,g,R:rows(t).map(r=>{const id=key(t,r),label=lab(t,id),sub=ssub(t,r);return{label,sub,icon:IC[t],href:`#/${t}/${encodeURIComponent(id)}`,l:label.toLowerCase(),hay:(label+' #'+id+' '+S[t].ks.map(k=>plain(fmt(t,k,r[k]))).join(' ')+' '+sub).toLowerCase()}})})));
 const gsearch=q=>{const tk=q.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).toLowerCase().split(/\s+/).filter(Boolean);if(!tk.length)return[];
  const G=sidx().map(g=>({g:g.g,items:g.R.filter(x=>tk.every(w=>x.hay.includes(w))).map(x=>[x.l.startsWith(tk[0])?0:x.l.includes(tk[0])?1:2,x]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(o=>o[1])})).filter(g=>g.items.length);
- const pg=[['Dashboard','#/','dash','dashboard'],...Object.keys(S).map(t=>[S[t].name,'#/'+t,t.replace(/_/g,' '),IC[t]]),['ERD & data dictionary','#/docs','docs','book']].filter(([n,,en])=>tk.every(w=>(n+' '+en).toLowerCase().includes(w))).slice(0,4).map(([n,h,,i])=>({label:n,sub:'',icon:i,href:h}));
+ const pg=[['Dashboard','#/','dash','dashboard'],...Object.keys(S).map(t=>[S[t].name,'#/'+t,t.replace(/_/g,' '),IC[t]]),...(SHOW_DOCS?[['ERD & data dictionary','#/docs','docs','book']]:[])].filter(([n,,en])=>tk.every(w=>(n+' '+en).toLowerCase().includes(w))).slice(0,4).map(([n,h,,i])=>({label:n,sub:'',icon:i,href:h}));
  return pg.length?[...G,{g:'Pages',items:pg}]:G};
 function cdraw(){const q=$('#cq').value,G=q.trim()?gsearch(q):[];FLAT=[];CUR=0;let h='';
  if(!q.trim())h='<li class="cn" role="presentation">Type to search restaurants, orders, items and suppliers.</li>';else if(!G.length)h='<li class="cn" role="presentation">No results found.</li>';
@@ -539,9 +576,10 @@ function initPlatform(){
  $('#cq').oninput=cdraw;$('#cq').onkeydown=e=>{const k=e.key;if(k=='ArrowDown'){e.preventDefault();cpick(CUR+1)}else if(k=='ArrowUp'){e.preventDefault();cpick(CUR-1)}else if(k=='Enter'){e.preventDefault();cgo(CUR)}else if(k=='Home'&&FLAT.length){e.preventDefault();cpick(0)}else if(k=='End'&&FLAT.length){e.preventDefault();cpick(FLAT.length-1)}};
  $('#cl').onclick=e=>{const o=e.target.closest('[role=option]');if(o)cgo(+o.dataset.i)};
  addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.code=='KeyK'||e.key.toLowerCase()=='k')){e.preventDefault();cmdk()}if(e.key=='Escape'&&$('#nav').classList.contains('open')){menu(false);$('#mb').focus()}});
- addEventListener('beforeprint',()=>{const h=document.documentElement;_pt=h.dataset.theme;h.dataset.theme='light';mountCharts(1);
+ addEventListener('beforeprint',()=>{const h=document.documentElement;_pt=h.dataset.theme;h.dataset.theme='light';document.querySelectorAll('dialog[open]').forEach(d=>d.close());menu(false);mountCharts(1);CH.forEach(c=>{try{c.resize()}catch(e){}});
   $('#ph').innerHTML=`<img class="phl" src="img/logo-mark.png" alt="" width="34" height="34"><b>NileKitchen Supply</b> · ${esc($('#title').textContent)}<br><small>${L('Period')}: ${esc(perText())} · ${L('Restaurant')}: ${esc(CFG.rest?lab('Restaurants',CFG.rest):L('All restaurants'))} · ${L('Printed')}: ${new Date().toLocaleString(LANG=='ar'?'ar-EG-u-nu-latn':undefined)}</small>`});
  addEventListener('afterprint',()=>{const h=document.documentElement;_pt?h.dataset.theme=_pt:delete h.dataset.theme;mountCharts(1)});
+ matchMedia('print').addEventListener?.('change',e=>{if(e.matches)CH.forEach(c=>{try{c.resize()}catch(x){}})});
  if(LANG=='ar'){trN(document.body);new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(trN);if(m.type=='characterData')trN(m.target)})).observe(document.body,{childList:true,subtree:true,characterData:true})}}
 
 /* ---- linked values, breadcrumbs, record detail view ---- */
@@ -611,8 +649,8 @@ const DEF=()=>({per:'all',rest:'',w:[
 let CFG;try{CFG=JSON.parse(localStorage.getItem(DK))}catch(e){}if(!CFG||!Array.isArray(CFG.w))CFG=DEF();
 const saveCfg=()=>{try{localStorage.setItem(DK,JSON.stringify(CFG))}catch(e){}};
 
-function rowsOf(w){const D=DS[w.ds];
- let R=D.get().filter(r=>inR(r._d)&&(!CFG.rest||r._r==null||r._r==CFG.rest));
+function rowsOf(w,win,base){const D=DS[w.ds];
+ let R=(base||D.get()).filter(r=>(win?!!r._d&&String(r._d).slice(0,10)>=win[0]&&String(r._d).slice(0,10)<=win[1]:inR(r._d))&&(!CFG.rest||r._r==null||r._r==CFG.rest));
  if(w.f?.d&&w.f.v?.length)R=R.filter(r=>w.f.v.includes(String(r[w.f.d]))!=!!w.f.not);return R}
 function calc(w){const D=DS[w.ds],[A,F]=w.m.split(':'),fv=v=>fm(D,A,F,v),R=rowsOf(w);
  if(w.t=='kpi')return{v:val(agg(R,'__',F).get('–'),A),fv,money:A!='count'&&D.num[F]?.[1]};
@@ -645,7 +683,7 @@ const killCharts=()=>{for(const ch of CH.values())ch.destroy();CH.clear()};
 function chartBox(w,c){const v=c.Sx[0].v,T=v.reduce((a,b)=>a+b,0)||1,
  alt=esc(w.title+': '+c.L.slice(0,8).map((l,i)=>l+' '+c.fv(v[i])).join(', '));
  if(w.t=='donut')return`<div class="dn"><div class="cv dc"><canvas data-w="${w.id}" role="img" aria-label="${alt}"></canvas></div><div class="lg">${c.L.map((l,i)=>`<span data-i="${i}"><i style="background:${colr(l,i)}"></i>${esc(l)} · <b>${c.fv(v[i])}</b> (${Math.round(v[i]/T*100)}%)</span>`).join('')}</div></div>`;
- return`<div class="cv" style="height:${w.t=='hbar'?Math.max(150,c.L.length*34+24):260}px"><canvas data-w="${w.id}" role="img" aria-label="${alt}"></canvas></div>`}
+ return`<div class="cv" style="--h:${w.t=='hbar'?Math.max(150,c.L.length*34+24):260}px"><canvas data-w="${w.id}" role="img" aria-label="${alt}"></canvas></div>`}
 
 function chartCfg(w,c,k){const D=DS[w.ds],[A,F]=w.m.split(':'),cur=A!='count'&&D.num[F]?.[1]?' EGP':'',fv=x=>c.fv(x)+cur,
  labels=c.L.map(x=>L(String(x))),one=c.Sx.length==1,v=c.Sx[0].v,T=v.reduce((a,b)=>a+b,0)||1,
@@ -656,8 +694,9 @@ function chartCfg(w,c,k){const D=DS[w.ds],[A,F]=w.m.split(':'),cur=A!='count'&&D
   callbacks:{title:it=>it[0]?.label??'',
    label:x=>dn?`${fv(x.raw)}${pct(x.raw)}`:`${x.dataset.label}: ${fv(x.raw)}${hb?pct(x.raw):''}`,
    labelColor:x=>({borderColor:'transparent',backgroundColor:Array.isArray(x.dataset.backgroundColor)?x.dataset.backgroundColor[x.dataIndex]:x.dataset.borderColor||x.dataset.backgroundColor,borderRadius:3}),
-   footer:it=>stack&&A!='avg'&&it.length>1?`${L('Total')}: ${fv(it.reduce((s,x)=>s+x.raw,0))}`:''}};
- const base={responsive:true,maintainAspectRatio:false,animation:k.calm?false:{duration:450},layout:{padding:{top:4}},plugins:{tooltip:tip,legend:{display:!one&&!dn,position:'top',align:'start',labels:{usePointStyle:true,boxWidth:8,boxHeight:8,color:k.tx}}}};
+   footer:it=>[...(stack&&A!='avg'&&it.length>1?[`${L('Total')}: ${fv(it.reduce((s,x)=>s+x.raw,0))}`]:[]),L('Click to view records')]}};
+ const base={responsive:true,maintainAspectRatio:false,onHover:(ev,els)=>{if(ev.native&&ev.native.target)ev.native.target.style.cursor=els.length?'pointer':'default'},
+  onClick:(ev,els,ch)=>{const hit=ch.getElementsAtEventForMode(ev,'nearest',{intersect:true},true),el=hit[0]||ch.getElementsAtEventForMode(ev,'index',{intersect:false,axis:hb?'y':'x'},true)[0];if(!el)return;drillTo(w,c,el.index,hit[0]&&w.by&&w.by!=w.dim&&['bar','line','area'].includes(w.t)?c.Sx[el.datasetIndex]?.name:null)},animation:k.calm?false:{duration:450},layout:{padding:{top:4}},plugins:{tooltip:tip,legend:{display:!one&&!dn,position:'top',align:'start',labels:{usePointStyle:true,boxWidth:8,boxHeight:8,color:k.tx}}}};
  const tick=(cb)=>({color:k.tx,callback:cb});
  if(dn){const ctr={id:'ctr',afterDraw(ch){if(A=='avg')return;const a=ch.chartArea,x=ch.ctx,cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;x.save();x.textAlign='center';x.textBaseline='middle';x.fillStyle=k.fg;x.font='800 22px '+Chart.defaults.font.family;x.fillText(short(T),cx,cy-7);x.fillStyle=k.tx;x.font='500 11px '+Chart.defaults.font.family;x.fillText(L('Total'),cx,cy+14);x.restore()}};
   return{type:'doughnut',plugins:[ctr],data:{labels,datasets:[{label:c.Sx[0].name,data:v,backgroundColor:c.L.map((l,i)=>col(l,i)),borderColor:k.bg,borderWidth:2,hoverOffset:7}]},
@@ -681,14 +720,14 @@ function mountCharts(still){killCharts();const cs=[...document.querySelectorAll(
   calm:!!still||matchMedia('(prefers-reduced-motion:reduce)').matches};
  Chart.defaults.font.family=cs0.fontFamily;Chart.defaults.font.size=11.5;Chart.defaults.color=k.tx;
  for(const cv of cs){const w=CFG.w.find(x=>x.id==cv.dataset.w);if(!w)continue;
-  try{const ch=new Chart(cv,chartCfg(w,calc(w),k));CH.set(w.id,ch);
+  try{const cc=calc(w),ch=new Chart(cv,chartCfg(w,cc,k));CH.set(w.id,ch);
    if(w.t=='donut')cv.closest('.dn').querySelectorAll('.lg span').forEach(sp=>{const i=+sp.dataset.i,on=()=>{const a=[{datasetIndex:0,index:i}],r=cv.getBoundingClientRect();ch.setActiveElements(a);ch.tooltip.setActiveElements(a,{x:r.width/2,y:r.height/2});ch.update('none')},off=()=>{ch.setActiveElements([]);ch.tooltip.setActiveElements([],{x:0,y:0});ch.update('none')};
-    sp.onmouseenter=sp.onfocus=on;sp.onmouseleave=sp.onblur=off;sp.tabIndex=0})}
+    sp.onmouseenter=sp.onfocus=on;sp.onmouseleave=sp.onblur=off;sp.tabIndex=0;sp.setAttribute('role','link');sp.onclick=()=>drillTo(w,cc,i);sp.onkeydown=e=>{if(e.key=='Enter')drillTo(w,cc,i)}})}
   catch(e){cv.replaceWith(Object.assign(document.createElement('div'),{className:'empty',textContent:'Can’t draw this chart: '+e.message}))}}}
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>mountCharts(1));
 
 function wbody(w){if(w.t=='fefo')return fefo(w);const c=calc(w);
- if(w.t=='kpi')return`<b>${c.fv(c.v)}${c.money?' EGP':''}</b>`;
+ if(w.t=='kpi')return`<b>${c.fv(c.v)}${c.money?' <span class="un">EGP</span>':''}</b>`;
  if(!c.L.length)return'<div class="empty">No data for these filters.</div>';
  if(window.Chart)return chartBox(w,c);
  const v=c.Sx[0].v;
@@ -696,7 +735,7 @@ function wbody(w){if(w.t=='fefo')return fefo(w);const c=calc(w);
  if(w.t=='donut'){const T=v.reduce((a,b)=>a+b,0)||1,R=70,C=2*Math.PI*R;let a=0;
   return`<div class="dn"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(w.title)}">${v.map((x,i)=>{const n=x/T*C,s=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${colr(c.L[i],i)}" stroke-width="28" stroke-dasharray="${n.toFixed(2)} ${(C-n).toFixed(2)}" stroke-dashoffset="${(-a).toFixed(2)}" transform="rotate(-90 100 100)"><title>${esc(c.L[i])}: ${c.fv(x)}</title></circle>`;a+=n;return s}).join('')}${c.A=='avg'?'':`<text x="100" y="102" text-anchor="middle" class="dv">${short(T)}</text><text x="100" y="120" text-anchor="middle" class="ax">Total</text>`}</svg><div class="lg">${c.L.map((l,i)=>`<span><i style="background:${colr(l,i)}"></i>${esc(l)} · <b>${c.fv(v[i])}</b> (${Math.round(v[i]/T*100)}%)</span>`).join('')}</div></div>`}
  return cart(w,c)}
-const subT=w=>{if(w.t=='fefo')return L('Earliest expiry first (FEFO), so the oldest stock leaves before it spoils.');const D=DS[w.ds];return L(mname(D,w.m))+' '+L('by')+' '+L(w.dim.toLowerCase())+(w.by&&['bar','line','area'].includes(w.t)?' '+L('and')+' '+L(w.by.toLowerCase()):'')+(w.f?.d&&w.f.v?.length?` · ${L(w.f.not?'excluding':'only')} ${L(w.f.d.toLowerCase())}: ${w.f.v.map(x=>L(x)).join(', ')}`:'')};
+const subT=w=>{if(w.t=='fefo')return L('Earliest expiry first (FEFO), so the oldest stock leaves before it spoils.');if(w.t=='kpi')return'';const D=DS[w.ds];return L(mname(D,w.m))+' '+L('by')+' '+L(w.dim.toLowerCase())+(w.by&&['bar','line','area'].includes(w.t)?' '+L('and')+' '+L(w.by.toLowerCase()):'')+(w.f?.d&&w.f.v?.length?` · ${L(w.f.not?'excluding':'only')} ${L(w.f.d.toLowerCase())}: ${w.f.v.map(x=>L(x)).join(', ')}`:'')};
 const autoT=n=>n.t=='fefo'?'Stock to ship first':n.t=='kpi'?mname(DS[n.ds],n.m):`${mname(DS[n.ds],n.m)} by ${n.dim.toLowerCase()}`;
 
 function wedit(w,isNew,cb){const o=JSON.parse(JSON.stringify(w)),T={kpi:'Single number (KPI)',bar:'Column chart',hbar:'Ranked bars',line:'Line chart',area:'Area chart',donut:'Donut chart',fefo:'FEFO expiry table'};
@@ -720,18 +759,106 @@ function wedit(w,isNew,cb){const o=JSON.parse(JSON.stringify(w)),T={kpi:'Single 
  $('#wf').onsubmit=ev=>{ev.preventDefault();const n={id:o.id,t:g('t').value,w:+g('w').value,ds:g('ds').value,m:g('m').value,dim:g('dim').value,by:g('by').value,top:Math.max(1,Math.min(50,+g('top').value||8)),sort:g('sort').value,tone:g('tone').value,ic:o.ic},fd=g('fd').value,fvs=[...g('fv').selectedOptions].map(x=>x.value);
   if(fd&&fvs.length)n.f={d:fd,v:fvs,not:g('not').checked};n.title=g('title').value.trim()||autoT(n);close();cb(n)}}
 
+/* ---- Dashboard v2: KPI trends, chart drill-down, alert cards · table density & column menu ---- */
+const ld=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ld(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ld(d)};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const addM=(k,n)=>{const[y,m]=k.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+for(const k of['Orders','Lines','Invoices','Deliveries','Returns'])DS[k].flow=true;   // stock is a snapshot, so it has no "change vs previous period"
+
+/* KPI: change vs the previous period of the same length + sparkline */
+function kpiWin(){const t=today();let cur,len;
+ if(CFG.per=='custom'){if(!CFG.from||!CFG.to)return null;cur=[CFG.from,CFG.to];len=dayDiff(CFG.from,CFG.to)+1}
+ else if(CFG.per=='all'){len=30;cur=[addD(t,-29),t]}
+ else{const r=rng();cur=[r[0],t];len=dayDiff(r[0],t)+1}
+ return{cur,prev:[addD(cur[0],-len),addD(cur[0],-1)],len,all:CFG.per=='all'}}
+function spark(w,base){const D=DS[w.ds],[A,F]=w.m.split(':'),R=rowsOf(w,null,base).filter(r=>r._d);if(R.length<2)return'';
+ const ds=R.map(r=>String(r._d).slice(0,10)).sort(),a=ds[0],b=ds[ds.length-1],span=dayDiff(a,b),
+  mode=span>120?'m':span>35?'w':'d',cap={m:12,w:13,d:30}[mode],
+  key=s=>mode=='m'?s.slice(0,7):mode=='w'?addD(s,-((new Date(s+'T12:00:00').getDay()+6)%7)):s,
+  step=k=>mode=='m'?addM(k,-1):addD(k,mode=='w'?-7:-1),first=key(a),ks=[];
+ for(let k=key(b);ks.length<cap;k=step(k)){ks.unshift(k);if(k<=first)break}
+ if(ks.length<2)return'';
+ const g=agg(R.map(r=>({...r,__k:key(String(r._d).slice(0,10))})),'__k',F),v=ks.map(k=>val(g.get(k),A)),
+  mx=Math.max(...v,0),X=i=>(i/(v.length-1)*100).toFixed(1),Y=x=>(mx>0?27-x/mx*23:27).toFixed(1),
+  d=v.map((x,i)=>(i?'L':'M')+X(i)+' '+Y(x)).join(''),n=Math.min(12,ks.length),
+  tt=ks.slice(-n).map((k,i)=>`${k}: ${fm(D,A,F,v[v.length-n+i])}`).join('\n');
+ return`<svg class="sp ${w.tone||''}" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="${esc(L('Trend over time'))}"><title>${esc(tt)}</title><path class="sa" d="${d}L100 30L0 30Z"/><path class="sl" d="${d}"/></svg>`}
+function kpiExtra(w){const D=DS[w.ds];if(!D.flow)return{sp:'',dl:''};
+ const base=D.get(),W=kpiWin(),[A,F]=w.m.split(':'),mon=A!='count'&&D.num[F]?.[1],f=x=>fm(D,A,F,x)+(mon?' EGP':''),
+  v=win=>val(agg(rowsOf(w,win,base),'__',F).get('–'),A);let dl='';
+ if(W){const c=v(W.cur),p=v(W.prev),inv=w.tone=='bad'||w.tone=='warn',dir=c>p?'up':c<p?'down':'flat',
+   good=dir=='flat'?'':((dir=='up')!=inv?'good':'bad'),pc=p?Math.abs((c-p)/p*100):0,
+   txt=!p&&!c?'–':!p?'New':pc<.05?'0%':pc>=1000?'>999%':(pc<10?pc.toFixed(1):Math.round(pc))+'%',
+   lab=W.all?'Last 30 days vs previous 30':`vs previous ${W.len} days`,
+   tip=`${L(W.all?'Last 30 days':'Selected period')}: ${f(c)} · ${L(W.all?'Previous 30 days':'Previous period')}: ${f(p)}`;
+  dl=`<div class="kd ${dir} ${good}" title="${esc(tip)}"><span class="ka">${txt=='–'?'':`<span class="sr">${dir=='up'?'Up':dir=='down'?'Down':'No change'} </span><span aria-hidden="true">${{up:'▲',down:'▼',flat:'●'}[dir]}</span> `}${txt}</span><span>${lab}</span></div>`}
+ return{sp:spark(w,base),dl}}
+
+/* Alerts: things that need action now (live status, not limited by the period filter) */
+const inRest=po=>!CFG.rest||ctx(po).r==CFG.rest;
+const units=R=>Number(sum(R,'quantity_available')).toLocaleString()+' units';
+const stockMap=()=>{const m=new Map,t=today();for(const b of rows('Inventory_Batch')){if(b.expiry_date&&b.expiry_date<t)continue;m.set(b.item_id,(m.get(b.item_id)||0)+Number(b.quantity_available||0))}return m};
+const ALERTS=[
+ {id:'expired',tbl:'Inventory_Batch',tone:'bad',ic:'alert',title:'Expired batches with stock',rows:()=>rows('Inventory_Batch').filter(b=>b.expiry_date&&b.expiry_date<today()&&+b.quantity_available>0),sub:units},
+ {id:'expiring',tbl:'Inventory_Batch',tone:'warn',ic:'clock',title:'Expiring within 7 days',rows:()=>rows('Inventory_Batch').filter(b=>b.expiry_date&&b.expiry_date>=today()&&b.expiry_date<=addD(today(),7)&&+b.quantity_available>0),sub:units},
+ {id:'overdue',tbl:'Invoice',tone:'bad',ic:'wallet',title:'Overdue invoices',rows:()=>rows('Invoice').filter(i=>i.payment_status!='Paid'&&i.due_date&&i.due_date<today()&&inRest(i.po_id)),sub:R=>money(sum(R,'net_amount'))+' EGP'},
+ {id:'cold',tbl:'Delivery',tone:'bad',ic:'truck',title:'Failed temperature checks',rows:()=>rows('Delivery').filter(d=>(d.delivery_status=='Delivered'||d.delivered_at)&&!d.temp_check_ok&&inRest(d.po_id)),sub:()=>'Delivered without a passed check'},
+ {id:'late',tbl:'Purchase_Order',tone:'warn',ic:'clipboard',title:'Late orders',rows:()=>rows('Purchase_Order').filter(o=>o.requested_delivery_date&&o.requested_delivery_date<today()&&!['Delivered','Cancelled'].includes(o.order_status)&&inRest(o.po_id)),sub:R=>'Oldest due '+R.map(o=>o.requested_delivery_date).sort()[0]},
+ {id:'lowstock',tbl:'Item',tone:'warn',ic:'box',title:'Items below reorder level',rows:()=>{const m=stockMap();return rows('Item').filter(i=>+i.reorder_level>0&&(m.get(i.item_id)||0)<+i.reorder_level)},sub:R=>{const m=stockMap(),z=R.filter(i=>!(m.get(i.item_id)>0)).length;return z?`${z} out of stock`:'Restock soon'}}];
+const alertsHTML=()=>{const A=ALERTS.map(a=>({a,R:a.rows()})).filter(x=>x.R.length);
+ return`<div class="alh"><h2>Needs attention</h2><small>Live status · not affected by the period filter</small></div>`+(A.length?`<div class="als" style="--cd:${A.length==6?3:A.length};--ct:${A.length==4?2:Math.min(A.length,3)}">${A.map(({a,R})=>`<a class="al ${a.tone}" href="#/${a.tbl}?a=${a.id}"><span class="alt"><span class="ico ${a.tone}">${ic(a.ic,18)}</span><b>${R.length}</b>${ic('right',16)}</span><span class="alb"><span>${a.title}</span>${a.sub?`<small>${a.sub(R)}</small>`:''}</span></a>`).join('')}</div>`:`<div class="alok">${ic('check',18)}Nothing needs attention right now.</div>`)};
+
+/* Chart drill-down: open the matching records in the table */
+function drillTo(w,c,i,sv){const D=DS[w.ds];if(!D?.tbl||i==null||c.L[i]==null)return;
+ location.hash=`#/${D.tbl}?w=${encodeURIComponent(w.id)}&dv=${encodeURIComponent(c.L[i])}`+(sv!=null?`&sv=${encodeURIComponent(sv)}`:'')}
+
+/* Tables: row density + column show/hide (both remembered in the browser) */
+const DNK='nk-dens',CLK='nk-cols';
+const getDens=()=>{try{return localStorage.getItem(DNK)=='compact'?'compact':'comfortable'}catch(e){return'comfortable'}};
+const setDens=d=>{document.documentElement.dataset.dens=d;try{localStorage.setItem(DNK,d)}catch(e){}};
+const colPrefs=()=>{try{return JSON.parse(localStorage.getItem(CLK)||'{}')||{}}catch(e){return{}}};
+const hidCols=t=>new Set((colPrefs()[t]||[]).filter(k=>S[t].ks.includes(k)));
+const saveHid=(t,s)=>{const p=colPrefs();s.size?p[t]=[...s]:delete p[t];try{localStorage.setItem(CLK,JSON.stringify(p))}catch(e){}};
+const colBadge=(t,hid)=>hid.size?`<em class="cn">${S[t].ks.length-hid.size}/${S[t].ks.length}</em>`:'';
+const colsMenu=(t,hid)=>{const e=S[t],one=e.ks.length-hid.size<=1;return`<div class="mh">Show columns</div>`+e.ks.map(k=>`<label class="mi"><input type="checkbox" data-c="${k}" ${hid.has(k)?'':'checked'} ${one&&!hid.has(k)?'disabled':''}><span>${esc(nice(k,t))}</span></label>`).join('')+`<div class="mf"><button type="button" class="btn ghost" data-all style="width:100%;justify-content:center">Show all columns</button></div>`};
+const toolsHTML=(t,hid)=>{const d=getDens();return`<span class="dd"><button type="button" class="btn ghost" id="colb" aria-haspopup="true" aria-expanded="false" aria-controls="colm">${ic('columns',16)}<span>Columns</span>${colBadge(t,hid)}</button><div class="menu" id="colm" hidden>${colsMenu(t,hid)}</div></span><span class="seg" role="group" aria-label="Row density"><button type="button" data-d="comfortable" aria-pressed="${d=='comfortable'}" title="Comfortable rows" aria-label="Comfortable rows">${ic('comfy',17)}</button><button type="button" data-d="compact" aria-pressed="${d=='compact'}" title="Compact rows" aria-label="Compact rows">${ic('compact',17)}</button></span>`};
+function wireTools(t,hid,redraw){const cm=$('#colm'),cb=$('#colb'),open=o=>{cm.hidden=!o;cb.setAttribute('aria-expanded',o)},
+ sync=()=>{const left=S[t].ks.length-hid.size;cm.querySelectorAll('[data-c]').forEach(i=>{i.checked=!hid.has(i.dataset.c);i.disabled=i.checked&&left<=1});
+  const o=cb.querySelector('.cn');o&&o.remove();cb.insertAdjacentHTML('beforeend',colBadge(t,hid))};
+ cb.onclick=()=>open(cm.hidden);
+ cm.onchange=ev=>{const c=ev.target.closest('[data-c]');if(!c)return;c.checked?hid.delete(c.dataset.c):hid.add(c.dataset.c);saveHid(t,hid);sync();redraw()};
+ cm.onclick=ev=>{if(ev.target.closest('[data-all]')){hid.clear();saveHid(t,hid);sync();redraw()}};
+ document.querySelector('.seg').onclick=ev=>{const b=ev.target.closest('[data-d]');if(!b)return;setDens(b.dataset.d);document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x==b));fitTbl()}}
+addEventListener('click',e=>{const m=$('#colm');if(m&&!m.hidden&&!e.target.closest('.dd')){m.hidden=true;$('#colb')?.setAttribute('aria-expanded','false')}});
+addEventListener('keydown',e=>{const m=$('#colm');if(e.key=='Escape'&&m&&!m.hidden){m.hidden=true;const b=$('#colb');b.setAttribute('aria-expanded','false');b.focus()}});
+
+/* key numbers count up each time the dashboard is (re)drawn */
+function countUp(root){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ root.querySelectorAll('.kpi b').forEach(b=>{const n=b.firstChild;if(!n||n.nodeType!=3)return;const s=n.nodeValue,m=/^(\d[\d,]*)(\.\d+)?(\s*)$/.exec(s);if(!m)return;
+  const to=parseFloat((m[1]+(m[2]||'')).replace(/,/g,'')),dp=m[2]?m[2].length-1:0,t0=performance.now(),D=650;if(!to)return;
+  const step=t=>{if(!n.isConnected)return;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.nodeValue=k<1?(to*e).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp})+m[3]:s;if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)})}
+
 function dash(){let ed=false,drag=null;
  const rs=rows('Restaurants'),opt=(L,v)=>L.map(([a,b])=>`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`).join('');
- $('#view').innerHTML=`<div class="bar">${rangeHTML()}<label class="inl">Restaurant<select id="rst">${opt([['','All restaurants'],...rs.map(r=>[r.restaurant_id,r.restaurant_name])],CFG.rest)}</select></label><span class="meta" id="em"></span><span class="tools" id="tl"></span></div><div class="wgrid" id="grid"></div>`;
+ $('#view').innerHTML=`<div class="dsh"><div class="bar dbar">${rangeHTML()}<label class="inl">Restaurant<select id="rst">${opt([['','All restaurants'],...rs.map(r=>[r.restaurant_id,r.restaurant_name])],CFG.rest)}</select></label><span class="meta" id="em"></span><span class="tools" id="tl"></span></div><div class="wgrid" id="grid"></div></div>`;
  const tools=()=>{$('#tl').innerHTML=ed?`<button class="btn ghost" id="rst0">${ic('reset',16)}Reset</button><button class="btn ghost" id="aw">${ic('plus',16)}Add widget</button><button class="btn" id="cz">${ic('check',16)}Done</button>`:`<button class="btn ghost" id="cz">${ic('sliders',16)}Customize</button>`;
   $('#em').textContent=ed?'Drag cards or use the arrows to reorder.':'';
   $('#cz').onclick=()=>{ed=!ed;tools();draw()};
   if(ed){$('#aw').onclick=()=>wedit({id:uid(),t:'bar',w:6,ds:'Orders',m:'count',dim:'Status',by:'',top:8,sort:'val',title:''},1,n=>{CFG.w.push(n);saveCfg();draw();toast('Widget added')});
    $('#rst0').onclick=async()=>{if(!await ask('Restore the default dashboard? Your custom widgets will be removed.','Reset',1,'Reset dashboard?'))return;CFG=DEF();saveCfg();dash();toast('Dashboard reset')}}};
- const draw=()=>{killCharts();$('#grid').innerHTML=CFG.w.map(w=>{let b,s='';try{b=wbody(w);s=subT(w)}catch(x){b=`<div class="empty">Can’t draw this widget: ${esc(x.message)}</div>`}
+ const draw=()=>{killCharts();const cards=CFG.w.map(w=>{let b,s='',x={};try{b=wbody(w);s=subT(w)}catch(er){b=`<div class="empty">Can’t draw this widget: ${esc(er.message)}</div>`}
+  if(w.t=='kpi')try{x=kpiExtra(w)}catch(er){x={}}
   const k=w.t=='kpi',tb=ed?`<div class="wt">${abtn('l','Move earlier','left')}${abtn('r','Move later','right')}${abtn('e','Edit widget','sliders')}${abtn('c','Duplicate','copy')}${abtn('d','Remove','trash','d')}</div>`:'';
-  return`<article class="${k?'kpi':'card'} wg${ed?' ed':''}" style="--w:${w.w}" data-id="${w.id}"${ed?' draggable="true"':''}>${tb}${k?`<div class="ico ${w.tone||''}">${ic(w.ic||IDS[w.ds],20)}</div>${b}<small>${ed?esc(w.title):`<a class="kl" href="#/${DS[w.ds].tbl}?w=${w.id}">${esc(w.title)}${ic('right',14)}</a>`}</small>`:`<h3>${esc(w.title)}<small>${esc(s)}</small></h3>${b}`}</article>`}).join('')||`<div class="card empty">${ic('inbox',34)}<p>Your dashboard is empty.</p></div>`;lbl($('#grid'));mountCharts()};
- rangeWire(draw);$('#rst').onchange=e=>{CFG.rest=e.target.value;saveCfg();draw()};
+  return`<article class="${k?'kpi':'card'} wg${ed?' ed':''}" style="--w:${w.w}" data-id="${w.id}"${ed?' draggable="true"':''}>${tb}${k?`<div class="kt"><div class="ico ${w.tone||''}">${ic(w.ic||IDS[w.ds],18)}</div><small class="kn">${ed?esc(w.title):`<a class="kl" href="#/${DS[w.ds].tbl}?w=${w.id}">${esc(w.title)}${ic('right',14)}</a>`}</small></div>${b}<div class="kf">${x.dl||''}${x.sp||''}</div>`:`<h3>${esc(w.title)}<small>${esc(s)}</small></h3>${b}`}</article>`});
+  /* layout: key numbers first, then what needs attention, then the charts and tables */
+  let n=0;while(n<CFG.w.length&&CFG.w[n].t=='kpi')n++;
+  const al=`<section id="al" class="alerts" aria-label="Needs attention"></section>`;
+  $('#grid').innerHTML=cards.length?cards.slice(0,n).join('')+al+(n<cards.length?`<h2 class="dsec">Trends &amp; breakdowns</h2>`:'')+cards.slice(n).join(''):al+`<div class="card empty">${ic('inbox',34)}<p>Your dashboard is empty.</p></div>`;
+  lbl($('#grid'));mountCharts();alr();if(!ed)countUp($('#grid'))};
+ rangeWire(draw);const alr=()=>{$('#al').innerHTML=alertsHTML();lbl($('#al'))};$('#rst').onchange=e=>{CFG.rest=e.target.value;saveCfg();draw()};
  const gr=$('#grid'),idx=id=>CFG.w.findIndex(w=>w.id==id),mv=(i,j)=>{if(j<0||j>=CFG.w.length||i==j)return;CFG.w.splice(j,0,CFG.w.splice(i,1)[0]);saveCfg();draw()};
  gr.onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.closest('.wg').dataset.id,i=idx(id),w=CFG.w[i],a=b.dataset.a;
   if(a=='l')mv(i,i-1);else if(a=='r')mv(i,i+1);
@@ -771,12 +898,12 @@ function counts(){document.querySelectorAll('#nav a[data-t] .n').forEach(n=>setN
  document.querySelectorAll('#nav .grp').forEach(s=>{const gn=s.querySelector('.gn');if(gn)setN(gn,[...s.querySelectorAll('a[data-t] .n')].reduce((a,n)=>a+(+n.textContent||0),0))})}
 function nav(){let g;const link=(id,i,n,c)=>`<a href="#/${id}" data-t="${id}">${ic(i,17)}<span>${n}</span>${c?'<small class="n"></small>':''}</a>`,G=[];
  for(const t in S){if(S[t].g!=g){g=S[t].g;G.push({n:g,items:[],tbl:1})}G[G.length-1].items.push(link(t,IC[t],S[t].name,1))}
- G.push({n:'Project',items:[link('docs','book','ERD &amp; data dictionary')]},{n:'Data',items:[`<button class="nb" id="ex">${ic('download',16)}Export as SQL</button>`]});
+ if(SHOW_DOCS)G.push({n:'Project',items:[link('docs','book','ERD &amp; data dictionary')]});G.push({n:'Data',items:[`<button class="nb" id="ex">${ic('download',16)}Export as SQL</button>`]});
  const st=navState(),grp=(x,i)=>{const shut=st[x.n]===1;return`<section class="grp${shut?' shut':''}" data-g="${esc(x.n)}"><h4><button type="button" class="gh" id="gh${i}" aria-expanded="${!shut}" aria-controls="gl${i}">${ic('chev',14)}<span>${x.n}</span>${x.tbl?'<small class="gn"></small>':''}</button></h4><div class="gl" id="gl${i}" role="group" aria-labelledby="gh${i}"${shut?' inert':''}><div>${x.items.join('')}</div></div></section>`};
  $('#nav').innerHTML=`<div class="brand"><img class="mark" src="img/logo-mark.png" alt="" width="40" height="40"><div><div class="logo">NileKitchen <span>Supply</span></div><div class="tagline">Fresh supply, zero kitchen downtime</div></div></div>`+`<button class="nb gs" id="gs" type="button">${ic('search',16)}<span>Search</span><kbd>Ctrl K</kbd></button>`+link('dash','dashboard','Dashboard')+G.map(grp).join('')+`<div class="sp"></div><button class="nb" id="lg" type="button" lang="${LANG=='ar'?'en':'ar'}">${ic('globe',16)}${LANG=='ar'?'English':'العربية'}</button><button class="nb" id="th"></button>`;
  $('#ex').onclick=exportSQL;themeBtn();$('#gs').onclick=cmdk;$('#lg').onclick=setLang;
  $('#nav').onclick=e=>{const b=e.target.closest('.gh');if(b){const s=b.closest('.grp');setGrp(s,!s.classList.contains('shut'),1)}};
- $('#th').onclick=()=>{const n=dark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('nk-theme',n)}catch(e){}themeBtn();mountCharts(1)}}
+ $('#th').onclick=()=>{const n=dark()?'light':'dark',sw=()=>{document.documentElement.dataset.theme=n;try{localStorage.setItem('nk-theme',n)}catch(e){}themeBtn();mountCharts(1)};if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(sw);else{document.querySelectorAll('canvas,svg.ch,.chart').forEach(c=>c.classList.add('thfade'));sw();requestAnimationFrame(()=>document.querySelectorAll('.thfade').forEach(c=>c.classList.remove('thfade')))}}}
 const menu=o=>{$('#nav').classList.toggle('open',o);$('#scrim').classList.toggle('show',o);$('#mb').setAttribute('aria-expanded',o);if(o)$('#nav a')?.focus()};
 function go(){if(!Object.keys(db).length)return;const[h,qs]=(location.hash.slice(2)||'dash').split('?'),[t,idr]=h.split('/'),id=idr?decodeURIComponent(idr):null,P=new URLSearchParams(qs||''),ok=Object.hasOwn(S,t),v=$('#view');menu(false);
  if(ok&&id!=null&&!find(t,id)){location.replace('#/'+t);return}
@@ -789,7 +916,47 @@ function go(){if(!Object.keys(db).length)return;const[h,qs]=(location.hash.slice
  lbl(v);const rk=t+'/'+(id||'');
  if(go.t!==rk){const ag=$('#nav a.on')?.closest('.grp');if(ag?.classList.contains('shut'))setGrp(ag,false,1);v.classList.remove('in');void v.offsetWidth;v.classList.add('in');scrollTo(0,0);if(go.t!==undefined)$('#title').focus({preventScroll:true})}go.t=rk}
 $('#mb').onclick=()=>menu(!$('#nav').classList.contains('open'));$('#scrim').onclick=()=>menu(false);
-for(const id of['#dlg','#cfm'])$(id).addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+for(const id of['#dlg','#cfm'])$(id).addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.id=='dlg'?close():e.currentTarget.close()});
 addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')&&$('#q')){e.preventDefault();$('#q').focus()}});
-addEventListener('hashchange',go);initPlatform();nav();
+/* ---- v7 UX extras: remembered sort, CSV export, search highlight, row click, unsaved-changes guard, shortcuts, back to top ---- */
+Object.assign(DICT,Object.fromEntries(`export csv (current view)|تصدير CSV (العرض الحالي)
+csv file downloaded|تم تنزيل ملف CSV
+nothing to export.|لا يوجد ما يمكن تصديره.
+discard changes?|تجاهل التغييرات؟
+you have unsaved changes. discard them?|لديك تغييرات غير محفوظة. هل تريد تجاهلها؟
+discard|تجاهل
+keyboard shortcuts|اختصارات لوحة المفاتيح
+back to top|العودة للأعلى
+open global search|فتح البحث الشامل
+search this table|البحث في هذا الجدول
+add a new record|إضافة سجل جديد
+go to dashboard|الذهاب إلى لوحة المؤشرات
+show this help|عرض هذه المساعدة
+close dialog|إغلاق النافذة
+click any row to open its details.|اضغط على أي صف لفتح تفاصيله.`.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]})));
+const SK='nk-sort',getSort=t=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')[t]||{k:null,d:1}}catch(e){return{k:null,d:1}}};
+const setSort=(t,s)=>{try{const o=JSON.parse(localStorage.getItem(SK)||'{}');s.k?o[t]=s:delete o[t];localStorage.setItem(SK,JSON.stringify(o))}catch(e){}};
+let CSVR=null;
+function exportCSV(){if(!CSVR||!CSVR.R.length)return toast(L('Nothing to export.'),1);const{t,R,vis}=CSVR,q=v=>{const x=String(v??'');return/[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+ const cell=(r,k)=>{const c=S[t].cols[k];if(r[k]==null||r[k]==='')return'';if(c?.type=='fk')return lab(c.arg,r[k]);if(c?.type=='b')return r[k]?'Yes':'No';return isoDT(String(r[k]))};
+ const out='\ufeff'+[vis.map(k=>q(L(nice(k,t)))).join(','),...R.map(r=>vis.map(k=>q(cell(r,k))).join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/csv;charset=utf-8'}));a.download=`${t.toLowerCase()}_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);toast(L('CSV file downloaded'))}
+/* wrap search matches in <mark> (text nodes only, so links and tags keep working) */
+function markQ(root,q){if(!q)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('tbody td:not(.act)')&&n.nodeValue.toLowerCase().includes(q)?1:2}),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(const n of ns){const v=n.nodeValue,lv=v.toLowerCase(),f=document.createDocumentFragment();let i=0,j;while((j=lv.indexOf(q,i))>-1){f.append(v.slice(i,j));const m=document.createElement('mark');m.textContent=v.slice(j,j+q.length);f.append(m);i=j+q.length}f.append(v.slice(i));n.replaceWith(f)}}
+function helpDlg(){const d=$('#cfm'),row=(k,l)=>`<li><span>${L(l)}</span><span>${k.map(x=>`<kbd>${x}</kbd>`).join(' ')}</span></li>`;
+ d.innerHTML=`<div><div class="dh"><h2 id="ct">${L('Keyboard shortcuts')}</h2><button type="button" class="ib" value="0" aria-label="${L('Close')}" onclick="this.closest('dialog').close()">${ic('x',18)}</button></div><ul class="keys" id="cm">${row(['Ctrl','K'],'Open global search')+row(['/'],'Search this table')+row(['N'],'Add a new record')+row(['G','D'],'Go to dashboard')+row(['?'],'Show this help')+row(['Esc'],'Close dialog')}</ul><p class="msg">${L('Click any row to open its details.')}</p></div>`;d.onclose=null;d.showModal()}
+function initExtras(){
+ $('#dlg').addEventListener('cancel',e=>{if($('#dlg')._dirty?.()){e.preventDefault();close()}});
+ $('#dlg').addEventListener('close',()=>{$('#dlg')._dirty=null});
+ document.addEventListener('click',e=>{if(e.target.closest('#csv'))exportCSV()});
+ $('.hact').insertAdjacentHTML('afterbegin',`<button id="kh" class="ib" type="button" aria-label="${L('Keyboard shortcuts')}" title="${L('Keyboard shortcuts')} (?)">${ic('keyb',20)}</button>`);$('#kh').onclick=helpDlg;
+ document.body.insertAdjacentHTML('beforeend',`<button id="top" class="ib" type="button" aria-label="${L('Back to top')}" title="${L('Back to top')}" hidden>${ic('up',20)}</button>`);
+ const tp=$('#top');tp.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ addEventListener('scroll',()=>{tp.hidden=scrollY<500},{passive:true});
+ let g=0;addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||document.querySelector('dialog[open]'))return;
+  const k=e.key.toLowerCase();if(k=='?'){e.preventDefault();helpDlg()}else if(k=='n'&&$('#add')){e.preventDefault();$('#add').click()}else if(g&&k=='d'){location.hash='#/'}g=k=='g'?setTimeout(()=>g=0,900):0})}
+Object.assign(P,{keyb:'M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10',up:'M12 19V5M5 12l7-7 7 7'});
+
+addEventListener('hashchange',go);initPlatform();nav();initExtras();
 loadAll().then(go).catch(e=>{$('#view').innerHTML=`<div class="card"><h3>Can’t load the data</h3><p>${esc(e.message)}</p><p>Make sure the Flask server is running (python app.py) and SQL Server is reachable, then reload this page.</p></div>`});
