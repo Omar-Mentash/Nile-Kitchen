@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>NileKitchen Supply</title>
+<link rel="icon" href="img/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<script>try{var t=localStorage.getItem('nk-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('nk-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('nk-lang')=='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
 </head>
 <body>
+<button class="skip" id="sk" type="button">Skip to content</button>
 <aside id="nav" aria-label="Main navigation"></aside>
 <div id="scrim"></div>
 <main>
-<header><button id="mb" aria-label="Open menu" aria-expanded="false">☰</button><div class="ht"><h1 id="title">Dashboard</h1><p id="sub"></p></div></header>
-<section id="view"><div class="sk"><i></i><i></i><i></i></div></section>
+<header><button id="mb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button><div class="ht"><nav id="bc" class="bc" aria-label="Breadcrumb"></nav><h1 id="title" tabindex="-1">Dashboard</h1><p id="sub"></p></div><div class="hact"><button id="gsh" class="ib" type="button" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)"></button><button id="pr" class="ib" type="button" aria-label="Print / Save as PDF" title="Print / Save as PDF"></button></div></header>
+<div id="ph" class="ph" aria-hidden="true"></div>
+<section id="view" tabindex="-1"><div class="sk"><i></i><i></i><i></i></div></section>
 </main>
-<dialog id="dlg" aria-labelledby="dt"></dialog><dialog id="cfm" class="small"></dialog><div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog><dialog id="cfm" class="small" role="alertdialog" aria-labelledby="ct" aria-describedby="cm"></dialog><div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="js/app.js"></script>
 </body></html>
