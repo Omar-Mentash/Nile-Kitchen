@@ -1,0 +1,11 @@
+/* NileKitchen Supply – Columns menu sliding highlight (pairs with js/menu-glide.js; load after css/style.css and css/liquid-glass.css) */
+#colm .mi{position:relative;z-index:1}
+#colm .mi:hover{background:transparent}
+.mi-hl{position:absolute;top:0;left:0;z-index:0;width:0;height:0;border-radius:8px;background:var(--soft);opacity:0;pointer-events:none;will-change:transform,height,width}
+.mi-hl.go{transition:transform .3s cubic-bezier(.3,1.25,.5,1),height .3s cubic-bezier(.3,1.25,.5,1),width .2s,opacity .15s}
+html[data-glass="on"] .mi-hl{background:color-mix(in srgb,var(--pt) 14%,transparent);box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(255,255,255,.18)}
+@media(prefers-reduced-motion:reduce){.mi-hl.go{transition:none}}
+
+/* Liquid Glass: the menu is rounder (22px) with 8px padding, so rows get 14px to stay concentric;
+   the sliding pill copies each row's radius, so it follows automatically */
+html[data-glass="on"] #colm .mi{border-radius:14px}

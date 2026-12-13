@@ -1,0 +1,151 @@
+/* NileKitchen Supply – Liquid Glass enhancements. Load after css/liquid-glass-plus.css and before
+   css/glass-transition.css. Every rule is scoped to html[data-glass="on"], so turning glass off is unaffected. */
+
+@media screen{
+html[data-glass="on"]{
+  --lg-spring:cubic-bezier(.3,1.4,.5,1);
+  --lg-glow:color-mix(in srgb,var(--pt,#19b5b0) 55%,transparent);
+
+  /* ---------- tactile controls: buttons sink a little when pressed and spring back ---------- */
+  & :is(.ib,.nb,#nav a,.wl-dock :is(a,button),button.btn,.btn){
+    transition:transform .35s var(--lg-spring),background-color .2s,box-shadow .25s}
+  & :is(.ib,.nb,#nav a,.wl-dock :is(a,button),button.btn,.btn):active{transform:scale(.96);transition-duration:.08s}
+
+  /* ---------- cards float up slightly under the pointer ---------- */
+  & :is(.card:not(.flush),.kpi,.ov-card){transition:transform .45s var(--lg-spring),box-shadow .35s}
+  @media(hover:hover){
+    & :is(.card:not(.flush),.kpi,.ov-card):hover{transform:translateY(-2px)}
+  }
+
+  /* ---------- keyboard focus: a soft glowing ring instead of a hard outline ---------- */
+  & :focus-visible{outline:2px solid color-mix(in srgb,var(--pt,#19b5b0) 80%,#fff);outline-offset:2px;
+    box-shadow:0 0 0 6px var(--lg-glow)}
+
+  /* ---------- popups, menus and dialogs condense out of the glass ---------- */
+  & :is(.dd-pop,.dp-pop,.menu,.wl-fly:not([hidden]),dialog[open]){animation:lg-condense .32s cubic-bezier(.2,.9,.25,1) both}
+  & dialog[open]::backdrop{animation:lg-fade .3s ease both}
+
+  /* ---------- small details ---------- */
+  & ::selection{background:color-mix(in srgb,var(--pt,#19b5b0) 35%,transparent)}
+  & *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--t,#000) 28%,transparent) transparent}
+  & ::-webkit-scrollbar{width:10px;height:10px}
+  & ::-webkit-scrollbar-thumb{border-radius:99px;border:3px solid transparent;background-clip:padding-box;
+    background-color:color-mix(in srgb,var(--t,#000) 28%,transparent)}
+  & ::-webkit-scrollbar-track{background:transparent}
+}
+}
+@keyframes lg-condense{from{opacity:0;transform:scale(.96) translateY(-4px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes lg-fade{from{opacity:0}}
+
+/* ---------- comfort and accessibility ---------- */
+@media (prefers-reduced-motion:reduce){
+  html[data-glass="on"] *{animation:none!important;transition:none!important}
+  html[data-glass="on"] :is(.card,.kpi,.ov-card):hover{transform:none!important}
+}
+/* people who ask their system for less transparency get solid panes that keep the glass shapes */
+@media (prefers-reduced-transparency:reduce){
+  html[data-glass="on"]{--lg-fill:var(--c);--lg-fill-strong:var(--c)}
+  html[data-glass="on"] :is(header,#nav,.card,.kpi,.ov-card,.al,.dd-pop,.dp-pop,.wl-dock,.wl-fly,dialog){
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+/* higher contrast: firmer edges so the panes stay easy to tell apart */
+@media (prefers-contrast:more){
+  html[data-glass="on"]{--lg-edge:color-mix(in srgb,var(--t,#000) 45%,transparent);--lg-fill:var(--lg-fill-strong)}
+}
+
+/* =====================================================================================
+   Part 2 – elements that belong to the glass
+   Everything sitting on a pane now uses one family of materials, in three depths:
+   pane (cards, bars)  >  inset glass (fields, tracks, rows)  >  gel (buttons, active items)
+   ===================================================================================== */
+html[data-glass="on"]{
+  --lg-inset:color-mix(in srgb,var(--c) 34%,transparent);
+  --lg-inset-rim:inset 0 1px 2px rgba(10,40,40,.10),inset 0 -1px 0 rgba(255,255,255,.55);
+  --lg-gel-rim:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.10),0 6px 16px -8px var(--p,#0b6e70);
+  --lg-line:color-mix(in srgb,var(--b,#cfe0dd) 85%,var(--pt,#19b5b0) 15%);   /* horizontal lines between table rows */
+  --lg-hair:linear-gradient(90deg,transparent,var(--lg-edge) 18%,var(--lg-edge) 82%,transparent);
+}
+html[data-glass="on"][data-theme="dark"]{
+  --lg-inset:color-mix(in srgb,#000 22%,transparent);
+  --lg-inset-rim:inset 0 1px 3px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.06);
+  --lg-gel-rim:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.3),0 8px 18px -8px rgba(0,0,0,.7);
+  --lg-line:rgba(255,255,255,.14);
+}
+@media(prefers-color-scheme:dark){html[data-glass="on"]:not([data-theme="light"]){
+  --lg-inset:color-mix(in srgb,#000 22%,transparent);
+  --lg-inset-rim:inset 0 1px 3px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.06);
+  --lg-gel-rim:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.3),0 8px 18px -8px rgba(0,0,0,.7);
+  --lg-line:rgba(255,255,255,.14);
+}}
+
+@media screen{
+html[data-glass="on"]{
+  /* inset glass: fields and dropdowns look pressed into the pane, not pasted on top */
+  & :is(input:not([type=checkbox]):not([type=radio]):not(.dp-tn),select,textarea,button.dd-btn){
+    background-color:var(--lg-inset);border-color:var(--lg-edge);box-shadow:var(--lg-inset-rim)}
+  & :is(input,select,textarea,button.dd-btn):hover:not(:focus-visible){background-color:var(--lg-fill)}
+
+  /* gel buttons: the main button is a glossy drop of the brand colour */
+  & .btn:not(.ghost){
+    background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 52%,rgba(0,0,0,.06));
+    box-shadow:var(--lg-gel-rim);border-color:transparent}
+  & .btn:not(.ghost):hover{filter:brightness(1.06) saturate(1.1)}
+  /* clear buttons: a thin sheet of glass that brightens under the pointer */
+  & :is(.btn.ghost,.ib){background-color:var(--lg-inset);border-color:var(--lg-edge);box-shadow:var(--lg-rim)}
+  & :is(.btn.ghost,.ib):hover{background-color:var(--lg-fill-strong)}
+
+  /* tags, counters and chips: small beads of tinted glass */
+  & :is(.tag,.chip,.cn){backdrop-filter:blur(6px) saturate(1.4);-webkit-backdrop-filter:blur(6px) saturate(1.4);
+    border:1px solid var(--lg-edge)}
+
+  /* dividers inside panes fade out at both ends instead of cutting across the glass */
+  & :is(.card,.ov-card,dialog) :is(.dh,.foot){border-color:transparent;
+    background-image:var(--lg-hair);background-repeat:no-repeat;background-size:100% 1px}
+  & :is(.card,.ov-card,dialog) .dh{background-position:bottom}
+  & :is(.card,.ov-card,dialog) .foot{background-position:top}
+  & :is(td,th){border-bottom:1px solid var(--lg-line)}
+
+  /* key/value rows, stats and empty states sit in shallow glass wells */
+  & :is(.kv,.stats div,.steps>*){background:var(--lg-inset);border-color:var(--lg-edge);box-shadow:var(--lg-inset-rim);border-radius:16px}
+  & .empty{background:var(--lg-inset);border:1px dashed var(--lg-edge);border-radius:20px;box-shadow:var(--lg-inset-rim)}
+
+  /* progress bars: a glass tube with a glowing liquid fill */
+  & :is(.bar,.trk){background:var(--lg-inset);box-shadow:var(--lg-inset-rim);border-radius:99px;overflow:hidden}
+  & :is(.bar,.trk)>*{border-radius:99px;
+    background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 60%);
+    box-shadow:0 0 12px -2px currentColor}
+
+  /* selected items everywhere share the sidebar pill's gel look */
+  & :is(.seg,.ov-tabs) :is(.on,[aria-selected=true],[aria-pressed=true]){box-shadow:var(--lg-gel-rim)}
+
+  /* text on glass: a faint lift keeps titles crisp over the moving background */
+  & :is(h1,h2,h3,.kpi b,.num){text-shadow:0 1px 0 color-mix(in srgb,var(--c) 60%,transparent)}
+}
+}
+@media (prefers-contrast:more){
+  html[data-glass="on"] :is(.tag,.chip,.cn){backdrop-filter:none;-webkit-backdrop-filter:none}
+  html[data-glass="on"] :is(h1,h2,h3,.kpi b,.num){text-shadow:none}
+}
+
+/* table rows: one clearly visible hover colour for every row, odd or even, with or without glass.
+   (style.css mixes only 8% green into white for the hover, which looks white on plain rows, while the
+   striped rows already look tinted, so only every other row seemed to react.) */
+@media screen and (min-width:641px){
+  html{--row-hover:color-mix(in srgb,var(--pt,#19b5b0) 16%,var(--c,#fff))}
+  html tbody tr:hover > td,
+  html .card.flush tbody tr:nth-child(odd):hover > td,
+  html .card.flush tbody tr:nth-child(even):hover > td,
+  html dialog tbody tr:hover > td{background:var(--row-hover) !important}
+  html[data-glass="on"] tbody tr:nth-child(even) > td{background-color:color-mix(in srgb,var(--c) 38%,transparent)}
+}
+
+/* horizontal lines between table rows in glass mode (the last row stays clean) */
+@media screen and (min-width:641px){
+  html[data-glass="on"] :is(.card,dialog) tbody td{border-bottom:1px solid var(--lg-line)}
+  html[data-glass="on"] :is(.card,dialog) tbody tr:last-child td{border-bottom:0}
+}
+
+/* chart legends: small beads of glass, like tags */
+@media screen{
+  html[data-glass="on"] .dn .lg span{padding:3px 10px;border-radius:99px;background:var(--lg-inset);border:1px solid var(--lg-edge);box-shadow:var(--lg-inset-rim)}
+}

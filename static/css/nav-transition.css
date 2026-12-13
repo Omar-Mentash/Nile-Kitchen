@@ -1,0 +1,43 @@
+/* NileKitchen Supply – sidebar ⇄ full-screen transition (pairs with js/nav-transition.js; load last) */
+
+/* While the transition runs: give the moving parts their own layers, and apply the change instantly
+   (the browser does the animating, so the old margin/padding transitions must not fight it). */
+html.nav-anim #nav{view-transition-name:nk-nav}
+html.nav-anim.to-full .wl-dock{view-transition-name:nk-dock}   /* only when it appears; it leaves before the transition starts */
+html.nav-anim.to-normal .wl-dock{visibility:hidden!important}
+html.nav-anim :is(#nav,main,header,#view,.wl-dock,.wl-fly){transition:none!important}
+
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.9,.25,1)}
+
+  /* the page: the old picture stays put while the new layout fades in and settles from slightly smaller */
+  ::view-transition-old(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation:nk-page-in .55s cubic-bezier(.2,.9,.25,1) both;mix-blend-mode:normal;transform-origin:50% 0}
+
+  /* sidebar leaving (full screen) …  */
+  ::view-transition-old(nk-nav){animation:nk-nav-out .42s cubic-bezier(.5,0,.75,.2) both;mix-blend-mode:normal}
+  /* … and returning (normal mode): a soft overshoot */
+  ::view-transition-new(nk-nav){animation:nk-nav-in .6s cubic-bezier(.2,1,.3,1) both;mix-blend-mode:normal}
+
+  /* icon dock pops in once the sidebar has started to leave (it fades out on its own before the sidebar returns) */
+  ::view-transition-new(nk-dock){animation:nk-dock-in .6s .14s cubic-bezier(.2,1.25,.35,1) both;mix-blend-mode:normal}
+}
+@keyframes nk-page-in{from{opacity:0;transform:scale(.988)}to{opacity:1;transform:none}}
+@keyframes nk-nav-out{to{opacity:0;transform:translateX(-112%) scale(.96)}}
+@keyframes nk-nav-in{from{opacity:0;transform:translateX(-112%) scale(.96)}to{opacity:1;transform:none}}
+@keyframes nk-dock-in{from{opacity:0;transform:translateX(-30px) scale(.82)}to{opacity:1;transform:none}}
+
+/* right-to-left (Arabic): everything slides from the right */
+:root[dir=rtl]::view-transition-old(nk-nav){animation-name:nk-nav-out-rtl}
+:root[dir=rtl]::view-transition-new(nk-nav){animation-name:nk-nav-in-rtl}
+:root[dir=rtl]::view-transition-new(nk-dock){animation-name:nk-dock-in-rtl}
+@keyframes nk-nav-out-rtl{to{opacity:0;transform:translateX(112%) scale(.96)}}
+@keyframes nk-nav-in-rtl{from{opacity:0;transform:translateX(112%) scale(.96)}to{opacity:1;transform:none}}
+@keyframes nk-dock-in-rtl{from{opacity:0;transform:translateX(30px) scale(.82)}to{opacity:1;transform:none}}
+
+/* browsers without View Transitions: the original margin slide, with a softer curve */
+@media screen and (min-width:821px){
+  @supports not (view-transition-name:a){
+    main,#nav{transition-duration:.45s!important;transition-timing-function:cubic-bezier(.2,.9,.25,1)!important}
+  }
+}

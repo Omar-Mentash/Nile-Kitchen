@@ -1,0 +1,13 @@
+/* NileKitchen Supply – performance (load LAST, after wide-layout-plus.css) */
+
+/* "Showing 80 of 2,340 · Load more" footer under long tables */
+.tmore{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;color:var(--m);font-size:13px;font-weight:600}
+.card.flush .tmore{position:sticky;inset-inline-start:0}
+
+/* big tables: no blur, no pointer light, no fade on every cell */
+.card.flush{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;contain:layout paint style}
+html[data-glass="on"] .card.flush tbody tr td{transition:none}
+html[data-glass="on"] .card.flush tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--c) 38%,transparent)}
+
+/* the drifting glass background pauses while the pointer is busy in a table or the page is scrolling */
+html[data-glass="on"]:has(#tbl.flush) body::before{animation-play-state:paused}

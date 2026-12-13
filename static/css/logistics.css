@@ -1,0 +1,62 @@
+/* NileKitchen Supply – logistics add-ons (load after css/style.css) */
+:root{--cc-chill-bg:#d8f0ee;--cc-chill-fg:#0b6b6f;--cc-ice-bg:#dbeaf8;--cc-ice-fg:#1f5fa6;--fr-l:42%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--cc-chill-bg:#12383a;--cc-chill-fg:#7fdcd5;--cc-ice-bg:#16344f;--cc-ice-fg:#9ccdf5;--fr-l:56%}}
+:root[data-theme=dark]{--cc-chill-bg:#12383a;--cc-chill-fg:#7fdcd5;--cc-ice-bg:#16344f;--cc-ice-fg:#9ccdf5;--fr-l:56%}
+
+/* ---------- cold-chain markers ---------- */
+.cc{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:22px;height:22px;margin-inline-start:6px;border-radius:50%;flex:none}
+.cc.chilled{background:var(--cc-chill-bg);color:var(--cc-chill-fg)}
+.cc.frozen,.cc.reefer{background:var(--cc-ice-bg);color:var(--cc-ice-fg)}
+.cc.pill{width:auto;height:auto;margin:0;gap:5px;padding:2px 10px 2px 7px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+[dir=rtl] .cc.pill{padding:2px 7px 2px 10px}
+.tag[data-cc=chilled]{background:var(--cc-chill-bg);color:var(--cc-chill-fg)}
+.tag[data-cc=frozen]{background:var(--cc-ice-bg);color:var(--cc-ice-fg)}
+.tag[data-cc]::before{display:none}
+[data-dens=compact] #tbl .cc:not(.pill){width:18px;height:18px}[data-dens=compact] #tbl .cc svg{width:12px;height:12px}
+
+/* ---------- stock expiry label (days left / expired) ---------- */
+.fr{display:block;margin-top:3px}
+.fr small{font-size:11.5px;font-weight:600;line-height:1.2;color:var(--m)}
+.fr.soon small{color:var(--warn-fg)}.fr.exp small{color:var(--bad-fg)}
+.kv .fr{display:inline-block;margin:0 0 0 8px}
+[dir=rtl] .kv .fr{margin:0 8px 0 0}
+[data-dens=compact] #tbl .fr{display:inline;margin:0 0 0 8px}[dir=rtl][data-dens=compact] #tbl .fr{margin:0 8px 0 0}
+
+/* ---------- delivery route tracker ---------- */
+.route{position:relative;padding-top:40px;margin:4px 0 20px}
+.rt-road{position:absolute;top:36px;inset-inline:calc(50% / var(--n));height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--track) 0 8px,transparent 8px 14px)}
+.rt-road i{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:inherit;background:var(--p);transition:width 1.3s cubic-bezier(.3,.7,.2,1)}
+.route.go .rt-road i{width:calc(var(--i) / (var(--n) - 1) * 100%)}
+.rt-truck{position:absolute;top:0;inset-inline-start:calc(50% / var(--n));transform:translateX(-50%);width:28px;height:28px;display:grid;place-items:center;color:var(--pt);transition:inset-inline-start 1.3s cubic-bezier(.3,.7,.2,1)}
+.route.go .rt-truck{inset-inline-start:calc((var(--i) + .5) / var(--n) * 100%)}
+[dir=rtl] .rt-truck{transform:translateX(50%)}[dir=rtl] .rt-truck>svg{transform:scaleX(-1)}
+.rt-truck b{position:absolute;top:-6px;inset-inline-end:-8px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--cc-ice-bg);color:var(--cc-ice-fg);box-shadow:0 0 0 2px var(--c)}
+.route.go .rt-truck>svg{animation:rtbob .28s ease-in-out 5 alternate}
+.route.rolling.go .rt-truck>svg{animation-duration:.6s;animation-iteration-count:infinite}
+.rt-stops{display:flex;list-style:none;margin:0;padding:0}
+.rt-stops li{flex:1;position:relative;text-align:center;padding-top:12px;font-size:12.5px;font-weight:600;color:var(--m)}
+.rt-stops li i{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;color:#fff;background:var(--track);box-shadow:0 0 0 3px var(--c)}
+.rt-stops li.done i{background:var(--p)}
+.rt-stops li.now i{background:var(--a);box-shadow:0 0 0 3px var(--c),0 0 0 6px var(--ring)}
+.rt-stops li.done,.rt-stops li.now{color:var(--t)}
+.route.arrived .rt-stops li:last-child i{animation:rtpop .5s 1.2s both}
+.rt-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin-top:14px}
+.rt-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--m)}.rt-chip .cc{margin:0}
+@keyframes rtbob{to{translate:0 -2px}}
+@keyframes rtpop{0%{scale:1}50%{scale:1.5}100%{scale:1}}
+@media(prefers-reduced-motion:reduce){.rt-road i,.rt-truck{transition:none}.rt-truck>svg,.rt-stops li i{animation:none!important}}
+
+/* ---------- sidebar search button: "Ctrl K" hint readable in light and dark mode ---------- */
+/* The sidebar is dark in both themes, but the global kbd rule gave this hint a light-mode chip
+   (light background + light text). Pin it to a translucent chip with light text instead. */
+#nav .gs kbd{background:#ffffff14;color:#d6e6e4;border:1px solid #ffffff3a;border-bottom-width:2px;box-shadow:none;transition:background .15s,color .15s}
+#nav .gs:hover kbd{background:#ffffff24;color:#fff}
+
+/* ---------- global search (Ctrl K): only the popup's outer border, no inner borders ---------- */
+dialog.cmd{border-radius:18px;transition:border-color .15s}
+dialog.cmd:focus-within{border-color:var(--fo)}   /* the outer border picks up the accent colour while typing */
+.cmd .cin,.cmd .cin:focus-within{outline:0;box-shadow:none}
+.cmd .cin::after{content:none}
+.cmd .cin input,.cmd .cin input:focus{border:0;box-shadow:none;outline:0!important}
+#cl li[role=option]{border-radius:12px}
+#cl li[aria-selected=true]{box-shadow:none}

@@ -1,0 +1,19 @@
+/* NileKitchen Supply – animated selection in the icon dock and its flyout (pairs with js/dock-motion.js) */
+
+@media screen and (min-width:821px){
+  /* pill behind the selected dock item; the item's own highlight steps aside while the pill is there */
+  .wl-pill{position:absolute;left:0;top:0;z-index:0;width:42px;height:42px;border-radius:99px;background:#ffffff26;pointer-events:none;
+    box-shadow:inset 1px 1px 0 #ffffff55,inset -1px -1px 0 #ffffff1f}
+  .wl-dock:has(.wl-pill) .wl-b{z-index:1}
+  .wl-dock:has(.wl-pill) .wl-b.on{background:none;box-shadow:none}
+  html[data-glass="on"] .wl-pill{background:#ffffff2b;
+    box-shadow:inset 1px 1px 0 #ffffff70,inset -1px -1px 0 #ffffff26,inset 0 0 12px #ffffff1a,0 6px 14px -8px #000}
+
+  /* flyout: slides to the new category's position, and its links slide in one after another */
+  .wl-fly{transition:top .4s cubic-bezier(.3,1.2,.5,1)}
+  .wl-fly.swap>*{animation:wlswap .36s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0) * 26ms)}
+  @keyframes wlswap{from{opacity:0;transform:translateX(-12px)}}
+  [dir=rtl] .wl-fly.swap>*{animation-name:wlswap-rtl}
+  @keyframes wlswap-rtl{from{opacity:0;transform:translateX(12px)}}
+}
+@media(prefers-reduced-motion:reduce){.wl-fly{transition:none}.wl-fly.swap>*{animation:none}}

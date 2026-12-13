@@ -1,0 +1,47 @@
+/* NileKitchen Supply – Liquid Glass on/off transition (pairs with the switch code in js/liquid-glass.js; load last) */
+
+/* the reveal radius is a real length, so it can be animated smoothly and used in a soft-edged mask */
+@property --nk-r{syntax:'<length>';inherits:true;initial-value:0px}
+
+/* while it runs: the big moving parts get their own layers, so they morph size, position and corners */
+html.glass-anim header{view-transition-name:nk-g-head}
+/* the icon dock only gets a layer while it is actually on screen (full-screen mode); in normal mode it sits
+   hidden where the sidebar shrinks to, and giving it a layer there made that empty spot blink */
+html.glass-anim.nav-off .wl-dock{view-transition-name:nk-g-dock}
+html.glass-anim:not(.nav-off) .wl-dock{view-transition-name:none!important;visibility:hidden!important}
+html.glass-anim #nav{view-transition-name:nk-g-nav}
+html.glass-anim :is(*,*::before,*::after){transition:none!important}
+html.glass-anim body{pointer-events:none}
+
+/* the page: the new look grows from the switch with a feathered edge (radius animated in JS) */
+html.glass-anim::view-transition-old(root){animation:none;mix-blend-mode:normal}
+html.glass-anim::view-transition-new(root){
+  animation:none;mix-blend-mode:normal;
+  -webkit-mask:radial-gradient(circle at var(--nk-x,50%) var(--nk-y,0), #000 calc(var(--nk-r) - 120px), transparent var(--nk-r));
+          mask:radial-gradient(circle at var(--nk-x,50%) var(--nk-y,0), #000 calc(var(--nk-r) - 120px), transparent var(--nk-r))}
+
+html.glass-anim::view-transition-group(nk-g-head),
+html.glass-anim::view-transition-group(nk-g-nav),
+html.glass-anim::view-transition-group(nk-g-dock),
+html.glass-anim::view-transition-group(nk-g-pill){
+  animation-duration:.9s;animation-timing-function:cubic-bezier(.22,.8,.24,1);will-change:transform,width,height}
+
+/* morphing layers clip to the animated corner radius; pictures stretch to fill so the shape never jumps */
+html.glass-anim::view-transition-group(nk-g-head),
+html.glass-anim::view-transition-group(nk-g-nav),
+html.glass-anim::view-transition-group(nk-g-pill){overflow:clip}
+html.glass-anim::view-transition-image-pair(nk-g-head),
+html.glass-anim::view-transition-image-pair(nk-g-nav),
+html.glass-anim::view-transition-image-pair(nk-g-pill){height:100%}
+html.glass-anim::view-transition-old(nk-g-head),html.glass-anim::view-transition-new(nk-g-head),
+html.glass-anim::view-transition-old(nk-g-nav),html.glass-anim::view-transition-new(nk-g-nav),
+html.glass-anim::view-transition-old(nk-g-pill),html.glass-anim::view-transition-new(nk-g-pill){width:100%;height:100%;object-fit:fill}
+
+/* true cross-fade with no see-through dip: the new picture fades in on top while the old one stays solid
+   underneath, and the old one only leaves once the new one is fully there */
+html.glass-anim::view-transition-old(nk-g-head),html.glass-anim::view-transition-old(nk-g-nav),html.glass-anim::view-transition-old(nk-g-dock),html.glass-anim::view-transition-old(nk-g-pill){
+  animation:nk-g-out .9s linear both;mix-blend-mode:normal}
+html.glass-anim::view-transition-new(nk-g-head),html.glass-anim::view-transition-new(nk-g-nav),html.glass-anim::view-transition-new(nk-g-dock),html.glass-anim::view-transition-new(nk-g-pill){
+  animation:nk-g-in .9s cubic-bezier(.4,0,.2,1) both;mix-blend-mode:normal}
+@keyframes nk-g-out{0%,50%{opacity:1}75%,100%{opacity:0}}
+@keyframes nk-g-in{0%{opacity:0}55%,100%{opacity:1}}

@@ -1,0 +1,234 @@
+/* NileKitchen Supply – Liquid Glass (pairs with js/liquid-glass.js; load after every other stylesheet).
+   Every rule is scoped to html[data-glass="on"], so switching it off gives back the original design. */
+
+/* ---------- switch in the sidebar (visible whether glass is on or off) ---------- */
+#lgt .lg-sw{margin-inline-start:auto;position:relative;flex:none;width:34px;height:20px;border-radius:99px;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff22;transition:background-color .2s}
+#lgt .lg-sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:16px;height:16px;border-radius:99px;background:#fff;box-shadow:0 2px 5px #0006;transition:inset-inline-start .3s cubic-bezier(.3,1.6,.5,1),width .15s}
+#lgt:active .lg-sw::after{width:19px}
+#lgt[aria-checked=true] .lg-sw{background:#34c3a6}
+#lgt[aria-checked=true] .lg-sw::after{inset-inline-start:16px}
+#lgt[aria-checked=true]:active .lg-sw::after{inset-inline-start:13px}
+#lgt{justify-content:flex-start;padding-inline:10px}
+
+/* ---------- material tokens ---------- */
+html[data-glass="on"]{
+  --lg-fill:color-mix(in srgb,var(--c) 55%,transparent);
+  --lg-fill-strong:color-mix(in srgb,var(--c) 70%,transparent);
+  --lg-edge:rgba(255,255,255,.65);
+  --lg-rim:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(255,255,255,.45),inset 0 0 18px rgba(255,255,255,.35);
+  --lg-drop:0 1px 2px rgba(10,40,40,.05),0 14px 34px -18px rgba(10,50,55,.35);
+  --lg-spot:rgba(255,255,255,.75);
+  --lg-sat:saturate(1.8);
+  --r:22px;
+}
+@media(prefers-color-scheme:dark){html[data-glass="on"]:not([data-theme="light"]){
+  --lg-fill:color-mix(in srgb,var(--c) 50%,transparent);
+  --lg-fill-strong:color-mix(in srgb,var(--c) 68%,transparent);
+  --lg-edge:rgba(255,255,255,.1);
+  --lg-rim:inset 1px 1px 0 rgba(255,255,255,.16),inset -1px -1px 0 rgba(255,255,255,.06),inset 0 0 18px rgba(255,255,255,.035);
+  --lg-drop:0 16px 36px -18px rgba(0,0,0,.8);
+  --lg-spot:rgba(160,240,232,.1);
+}}
+html[data-glass="on"][data-theme="dark"]{
+  --lg-fill:color-mix(in srgb,var(--c) 50%,transparent);
+  --lg-fill-strong:color-mix(in srgb,var(--c) 68%,transparent);
+  --lg-edge:rgba(255,255,255,.1);
+  --lg-rim:inset 1px 1px 0 rgba(255,255,255,.16),inset -1px -1px 0 rgba(255,255,255,.06),inset 0 0 18px rgba(255,255,255,.035);
+  --lg-drop:0 16px 36px -18px rgba(0,0,0,.8);
+  --lg-spot:rgba(160,240,232,.1);
+}
+
+@media screen{
+html[data-glass="on"]{
+
+  /* ---------- the light behind the glass: Nile water, sand and sun ---------- */
+  & body{background:
+      radial-gradient(52vw 46vh at 88% 4%,color-mix(in srgb,#19b5b0 34%,transparent),transparent 70%),
+      radial-gradient(40vw 44vh at 16% 18%,color-mix(in srgb,#4a8fe0 24%,transparent),transparent 70%),
+      radial-gradient(46vw 50vh at 30% 96%,color-mix(in srgb,var(--a) 34%,transparent),transparent 70%),
+      radial-gradient(40vw 42vh at 92% 82%,color-mix(in srgb,#2e9e73 22%,transparent),transparent 70%),
+      var(--bg);
+    background-attachment:fixed}
+
+  /* ---------- content surfaces: clear fill, bright rim, pointer light ---------- */
+  & :is(.card,.kpi,.kpi.wg,.card.wg,.al,.ov-card,.ov-list,.ov-table,.ov-cmp,.stats div){
+    background:radial-gradient(260px circle at var(--lg-x,-999px) var(--lg-y,-999px),var(--lg-spot),transparent 70%),var(--lg-fill);
+    border-color:var(--lg-edge);
+    box-shadow:var(--lg-rim),var(--lg-drop)}
+  & .kpi.wg{background:
+      radial-gradient(260px circle at var(--lg-x,-999px) var(--lg-y,-999px),var(--lg-spot),transparent 70%),
+      radial-gradient(220px 140px at 100% 0,color-mix(in srgb,var(--kc,var(--pt)) 20%,transparent),transparent 72%),
+      var(--lg-fill)}
+  & .al.al.al{border-inline-start-color:var(--ac,var(--info-fg))}
+  & .card:not(.flush):hover{box-shadow:var(--lg-rim),0 22px 42px -20px rgba(10,60,65,.45)}
+  & .ov-card{border-radius:28px}
+  & .ov-hero{border-radius:30px;background:linear-gradient(115deg,rgba(8,56,60,.9),rgba(11,110,112,.72));box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.15),var(--lg-drop)}
+  & dialog .card.card{background:var(--lg-fill);box-shadow:var(--lg-rim);border-radius:18px}
+
+  /* ---------- tables: the sticky header stays nearly solid so rows never show through ---------- */
+  & :is(.card th,.card.flush th){background:color-mix(in srgb,var(--soft) 94%,transparent)}
+  & dialog .card th{background:transparent}
+  @media(min-width:641px){
+    & .card.flush tbody tr td{background:transparent}
+    & .card.flush tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--c) 38%,transparent)}
+    & :is(.card,.card.flush,dialog) tbody tr:hover td{background:color-mix(in srgb,var(--pt) 12%,transparent)}
+  }
+  @media(max-width:640px){
+    & .card.flush{background:none;border:0;box-shadow:none}
+    & tr{background:var(--lg-fill-strong);border-color:var(--lg-edge);box-shadow:var(--lg-rim)}
+  }
+
+  /* ---------- floating title bar ---------- */
+  & header{
+    top:10px;margin:10px 14px 0;border:1px solid var(--lg-edge);border-radius:26px;
+    background:var(--lg-fill);
+    box-shadow:var(--lg-rim),var(--lg-drop);
+    -webkit-backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,18px)) var(--lg-sat);
+    backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,18px)) var(--lg-sat)}
+  & header::after{display:none}
+
+  /* ---------- sidebar: tinted glass ---------- */
+  & #nav{
+    background:linear-gradient(165deg,color-mix(in srgb,var(--side) 76%,transparent),color-mix(in srgb,var(--side) 90%,transparent));
+    -webkit-backdrop-filter:blur(28px) var(--lg-sat);backdrop-filter:blur(28px) var(--lg-sat);
+    border:0}
+  & #nav :is(a,.nb,.gh){border-radius:99px}
+  & #nav .nb{background:#ffffff0d;border-color:#ffffff1f;box-shadow:inset 1px 1px 0 #ffffff2b,inset -1px -1px 0 #ffffff12}
+  & #nav .nb:hover{background:#ffffff1f}
+  & .nav-pill{border-radius:99px;background:#ffffff1f;box-shadow:inset 1px 1px 0 #ffffff66,inset -1px -1px 0 #ffffff26,inset 0 0 14px #ffffff1a,0 8px 18px -10px #000}
+  @media(min-width:821px){
+    & #nav{top:10px;height:calc(100vh - 20px);margin-block:10px;margin-inline:10px 0;border-radius:28px;
+      box-shadow:inset 1px 1px 0 #ffffff38,inset -1px -1px 0 #ffffff14,0 18px 40px -18px rgba(4,30,32,.6)}
+    &.nav-off #nav{margin-inline-start:-270px}
+    & header{padding-inline:max(22px,calc((100% - 1360px)/2 + 22px))}
+  }
+  @media(max-width:820px){
+    & #nav{border-start-end-radius:28px;border-end-end-radius:28px}
+    & header{top:8px;margin:8px 8px 0;border-radius:22px}
+  }
+
+  /* ---------- controls: capsules ---------- */
+  & :is(.btn,.ib,#mb,.chip,.ov-tabs){border-radius:99px}
+  & :is(.hact .ib,#mb){background:var(--lg-fill-strong);box-shadow:var(--lg-rim),0 4px 12px -8px rgba(10,50,55,.5)}
+  & .btn:not(.ghost):not(.danger){box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(255,255,255,.2),0 8px 18px -10px var(--p)}
+  & .btn.ghost{background:var(--lg-fill-strong);border-color:var(--lg-edge);box-shadow:var(--lg-rim),0 4px 12px -8px rgba(10,50,55,.4)}
+  & :is(input:not([type=checkbox]):not(.dp-tn),select,button.dd-btn){border-radius:14px;background-color:var(--lg-fill-strong)}
+  & .cmd .cin input{background:none}
+  & :is(.seg,.ov-tabs){border-radius:99px;background:var(--lg-fill);border-color:var(--lg-edge);box-shadow:var(--lg-rim)}
+
+  /* ---------- floating layers: menus, pickers, dialogs, toast ---------- */
+  & :is(.dd-pop,.dp-pop,.menu){
+    background:var(--lg-fill-strong);border-color:var(--lg-edge);border-radius:22px;
+    box-shadow:var(--lg-rim),0 24px 48px -18px rgba(5,35,40,.5);
+    -webkit-backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,22px)) var(--lg-sat);
+    backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,22px)) var(--lg-sat)}
+  & .dd-o{border-radius:16px}
+  & dialog{
+    border-radius:30px;background:var(--lg-fill-strong);border-color:var(--lg-edge);
+    box-shadow:var(--lg-rim),0 40px 90px -28px rgba(3,25,28,.7);
+    -webkit-backdrop-filter:blur(30px) var(--lg-sat);backdrop-filter:blur(30px) var(--lg-sat)}
+  & dialog.cmd{border-radius:28px}
+  & dialog::backdrop{background:color-mix(in srgb,var(--side) 30%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  & dialog > div > .dh{background:transparent;border-bottom-color:color-mix(in srgb,var(--b) 60%,transparent)}
+  & #cl .gh{background:color-mix(in srgb,var(--c) 94%,transparent);border-radius:10px}
+  & .cmd .chint{background:color-mix(in srgb,var(--soft) 50%,transparent)}
+  & #toast{
+    border-radius:99px;background:color-mix(in srgb,var(--pd) 76%,transparent);
+    box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset -1px -1px 0 rgba(255,255,255,.18),0 16px 34px -12px rgba(5,30,32,.6);
+    -webkit-backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,18px)) var(--lg-sat);
+    backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,18px)) var(--lg-sat)}
+  & #toast.err{background:rgba(179,49,42,.82)}
+  & #top{
+    background:color-mix(in srgb,var(--p) 68%,transparent);
+    box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(255,255,255,.22),0 12px 26px -10px var(--p);
+    -webkit-backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,12px)) var(--lg-sat);
+    backdrop-filter:var(--lg-lens,) blur(var(--lg-blur,12px)) var(--lg-sat)}
+
+  /* full-screen record view: solid backdrop (cheaper, easier to read), glass top bar */
+  & #ov-full{border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+    background:radial-gradient(60vw 50vh at 90% 0,color-mix(in srgb,#19b5b0 24%,transparent),transparent 70%),radial-gradient(50vw 50vh at 5% 100%,color-mix(in srgb,var(--a) 22%,transparent),transparent 70%),var(--bg)}
+  & .ov-top{background:var(--lg-fill);border-color:var(--lg-edge);-webkit-backdrop-filter:blur(18px) var(--lg-sat);backdrop-filter:blur(18px) var(--lg-sat)}
+}
+
+/* refraction is active (Chromium only): less blur, so the bending at the edges can be seen */
+html[data-glass="on"][data-lens] :is(header,.dd-pop,.dp-pop,#toast,#top){--lg-blur:7px}
+}
+
+/* ---------- comfort and fallbacks: solid surfaces when transparency is unwanted or unsupported ---------- */
+@media screen and (prefers-reduced-transparency:reduce),screen and (prefers-contrast:more){
+  html[data-glass="on"]{--lg-fill:var(--c);--lg-fill-strong:var(--c);--lg-edge:var(--b)}
+  html[data-glass="on"] :is(header,.dd-pop,.dp-pop,.menu,dialog){background:var(--c);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-glass="on"] :is(#nav,#toast:not(.err),#top){background:var(--side);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-glass="on"]{--lg-fill-strong:var(--c)}
+  html[data-glass="on"] :is(header,dialog){background:var(--c)}
+}
+@media(prefers-reduced-motion:reduce){#lgt .lg-sw,#lgt .lg-sw::after{transition:none}}
+
+/* ---------- sidebar scrollbar: kept inside the rounded corners ---------- */
+@media screen{
+html[data-glass="on"] #nav{overflow-x:hidden;overscroll-behavior:contain}
+@supports selector(::-webkit-scrollbar){
+  html[data-glass="on"] #nav{scrollbar-width:auto;scrollbar-color:auto;   /* otherwise Chromium ignores the rules below */
+    scrollbar-gutter:stable;padding-inline-end:0}   /* the scrollbar lane replaces that side's padding, so labels keep their room */
+  html[data-glass="on"] #nav::-webkit-scrollbar{width:12px}
+  html[data-glass="on"] #nav::-webkit-scrollbar-button{display:none}
+  html[data-glass="on"] #nav::-webkit-scrollbar-track{background:transparent;margin-block:24px}   /* ends before the 28px corners */
+  html[data-glass="on"] #nav::-webkit-scrollbar-thumb{background:#ffffff38;background-clip:padding-box;border:3px solid transparent;border-radius:99px;min-height:40px}
+  html[data-glass="on"] #nav::-webkit-scrollbar-thumb:hover{background-color:#ffffff66}
+}
+}
+
+/* ---------- the rest of the app, in the same material ---------- */
+#lgh[aria-pressed=false]{opacity:.6}
+@media(max-width:640px){#lgh{display:none}}   /* phones: the sidebar switch is enough */
+
+@media screen{
+html[data-glass="on"]{
+  /* content fades out as it scrolls into the gap above the floating title bar */
+  & header::before{content:"";position:absolute;inset-inline:-2px;bottom:calc(100% + 1px);height:12px;background:linear-gradient(var(--bg) 35%,transparent);pointer-events:none}
+  & #lgh[aria-pressed=true]{color:var(--pt)}
+
+  /* order calendar */
+  & .ocal button:is(.oc-d,.oc-mo,.oc-yr){background:var(--lg-fill);border-color:var(--lg-edge);border-radius:18px;box-shadow:var(--lg-rim)}
+  & .ocal button:is(.oc-d,.oc-mo,.oc-yr):not([aria-pressed=true]):hover{box-shadow:var(--lg-rim),0 14px 22px -12px rgba(6,51,47,.55)}
+  & .ocal .oc-ring{border-radius:18px}
+  & .oc-seg{background:var(--lg-fill);box-shadow:var(--lg-rim);border-radius:99px}
+  & .oc-seg>i,& .oc-seg button{border-radius:99px}
+  & .oc-seg>i{background:linear-gradient(180deg,color-mix(in srgb,var(--p) 88%,#fff),var(--p));box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(255,255,255,.2),0 6px 14px -8px var(--p)}
+  & .oc-seg button{padding-inline:16px}
+  & .oc-tip{border-radius:99px;background:color-mix(in srgb,var(--t) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  & .oc-list a{border-radius:14px}
+
+  /* search results */
+  & #cl li[role=option]{border-radius:18px}
+  & #cl li[role=option]>svg{border-radius:99px;box-shadow:var(--lg-rim)}
+  & #cl li[aria-selected=true]{background:color-mix(in srgb,var(--pt) 14%,transparent);box-shadow:var(--lg-rim)}
+  & kbd{background:var(--lg-fill-strong);border-color:var(--lg-edge);box-shadow:var(--lg-rim)}
+  & #nav .gs kbd{background:#ffffff14;border-color:#ffffff3a;box-shadow:inset 1px 1px 0 #ffffff33}
+
+  /* overview */
+  & .ov-tabs{background:var(--lg-fill)}
+  & .ov-pill{box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(255,255,255,.2),0 6px 14px -8px var(--p)}
+  & :is(.ov-mono,.ov-ic){border-radius:99px;box-shadow:var(--lg-rim)}
+  & .ov-list a:hover,& .ov-cmp li[data-card]:hover{background:color-mix(in srgb,var(--pt) 10%,transparent)}
+  & .ov-totals div{border-radius:20px;background:var(--lg-fill);border-color:var(--lg-edge);box-shadow:var(--lg-rim)}
+
+  /* bars, badges and small states: a glossy liquid finish */
+  & :is(.row i,.ov-flow>*,.ov-share,.rt-road i){background-image:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 55%,rgba(0,0,0,.08))}
+  & .trk{box-shadow:inset 0 1px 3px rgba(10,40,40,.14)}
+  & :is(.tag,.chip,.cn,.rank){box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset -1px -1px 0 rgba(255,255,255,.18)}
+  & .alok{background:color-mix(in srgb,var(--ok-bg) 65%,transparent);box-shadow:var(--lg-rim)}
+  & .sk i{border-radius:22px;box-shadow:var(--lg-rim)}
+  & .erd{border-radius:18px}
+}
+}
+
+@media screen and (min-width:641px){
+  html{--row-hover:color-mix(in srgb,var(--pt,#19b5b0) 16%,var(--c,#fff))}
+  html tbody tr:hover > td,
+  html .card.flush tbody tr:nth-child(odd):hover > td,
+  html .card.flush tbody tr:nth-child(even):hover > td,
+  html dialog tbody tr:hover > td{background:var(--row-hover) !important}
+}

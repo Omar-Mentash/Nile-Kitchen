@@ -1,0 +1,70 @@
+/* NileKitchen Supply – date pickers (pairs with js/datepicker.js; load after css/style.css and css/dropdown.css) */
+
+/* the native input stays for the app's code but is hidden from sight and from the Tab order */
+input[data-dp]{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;overflow:hidden;clip-path:inset(50%)}
+.dp-btn .dd-c{transform:none!important;color:var(--pt)}   /* calendar icon: no chevron rotation */
+.dp-btn.ph .dd-c{color:var(--m)}
+
+/* popup */
+.dp-pop{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(304px,calc(100vw - 16px));padding:10px;border:1px solid var(--b);border-radius:16px;background:var(--c);color:var(--t);box-shadow:0 18px 40px -14px rgba(10,40,40,.3),0 2px 6px rgba(10,40,40,.08);transform-origin:top;font-size:14px}
+.dp-pop.up{transform-origin:bottom}
+.dp-pop:popover-open{animation:ddin .2s cubic-bezier(.2,.8,.25,1) both}
+.dp-pop.up:popover-open{animation-name:ddup}
+.dp-pop.out:popover-open{animation:ddout .14s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.dp-pop.up.out:popover-open{animation-name:ddoutup}
+
+/* header: ‹  December 2026  › — click the title to jump by month, then by year */
+.dp-h{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.dp-nav,.dp-t{border:0;background:none;color:var(--t);font:inherit;cursor:pointer;transform:none;transition:background-color .12s,color .12s}
+.dp-nav{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;color:var(--m)}
+[dir=rtl] .dp-nav svg{transform:scaleX(-1)}
+.dp-t{flex:1;min-width:0;padding:7px 10px;border-radius:10px;font-weight:800;font-size:14.5px;letter-spacing:-.01em}
+.dp-nav:hover,.dp-t:hover:not(:disabled){background:var(--soft);color:var(--pt)}
+.dp-t:disabled{cursor:default}
+.dp-nav:focus-visible,.dp-t:focus-visible,.dp-fb:focus-visible,.dp-d:focus-visible,.dp-m:focus-visible,.dp-y:focus-visible{outline:2px solid var(--fo);outline-offset:-2px}
+
+/* day grid */
+.dp-b{overflow:hidden}
+.dp-b.sln{animation:dpn .2s cubic-bezier(.2,.8,.3,1)}
+.dp-b.slp{animation:dpp .2s cubic-bezier(.2,.8,.3,1)}
+@keyframes dpn{from{opacity:0;transform:translateX(14px)}}
+@keyframes dpp{from{opacity:0;transform:translateX(-14px)}}
+[dir=rtl] .dp-b.sln{animation-name:dpp}[dir=rtl] .dp-b.slp{animation-name:dpn}
+.dp-r{display:grid;grid-template-columns:repeat(7,1fr)}
+.dp-wd{padding:6px 0 8px;text-align:center;font-size:11px;font-weight:700;color:var(--m)}
+.dp-d{position:relative;display:grid;place-items:center;height:38px;padding:0;border:0;border-radius:10px;background:none;color:var(--t);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;transform:none;transition:background-color .12s,color .12s}
+.dp-d:hover:not(.sel):not(.dis){background:var(--soft)}
+.dp-d.out{color:var(--m);opacity:.55}
+.dp-d.dis,.dp-m.dis{opacity:.3;cursor:not-allowed}
+.dp-d.td::after{content:"";position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--a)}
+.dp-d.rg{background:var(--ptint);color:var(--pt);border-radius:0;opacity:1}
+.dp-d.rs{border-start-start-radius:10px;border-end-start-radius:10px}
+.dp-d.re{border-start-end-radius:10px;border-end-end-radius:10px}
+.dp-d.sel{background:var(--p);color:#fff;font-weight:700;opacity:1;box-shadow:0 4px 10px -4px color-mix(in srgb,var(--p) 70%,transparent)}
+.dp-d.sel.td::after{background:#fff}
+
+/* month and year pickers */
+.dp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 0 4px}
+.dp-m,.dp-y{position:relative;height:46px;padding:0;border:0;border-radius:12px;background:var(--soft);color:var(--t);font:inherit;font-weight:600;cursor:pointer;transform:none;transition:background-color .12s,color .12s}
+.dp-m:hover:not(.sel):not(.dis),.dp-y:hover:not(.sel){background:var(--ptint);color:var(--pt)}
+.dp-m.td,.dp-y.td{color:var(--pt)}
+.dp-m.sel,.dp-y.sel{background:var(--p);color:#fff}
+
+/* time (date & time fields) */
+.dp-time{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--soft)}
+.dp-time>span{margin-inline-end:auto;font-size:12.5px;font-weight:700;color:var(--m)}
+.dp-pop .dp-tn{width:48px;margin:0;padding:6px 0;text-align:center;font-size:16px;font-weight:700;border-radius:10px;font-variant-numeric:tabular-nums}
+.dp-time b{color:var(--m)}
+
+/* footer */
+.dp-f{display:flex;align-items:center;gap:6px;margin-top:8px}
+.dp-fb{padding:7px 12px;border:0;border-radius:10px;background:none;color:var(--pt);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background-color .12s}
+.dp-fb:hover:not(:disabled){background:var(--ptint)}
+.dp-fb:disabled{color:var(--m);opacity:.5;cursor:not-allowed}
+.dp-fb.pri{margin-inline-start:auto;background:var(--p);color:#fff}
+.dp-fb.pri:hover{background:var(--pd)}
+
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dp-pop{box-shadow:0 18px 40px -14px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) inset}}
+:root[data-theme=dark] .dp-pop{box-shadow:0 18px 40px -14px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03) inset}
+@media(prefers-reduced-motion:reduce){.dp-pop:popover-open,.dp-b.sln,.dp-b.slp{animation:none}}
+@media print{.dp-pop{display:none}}
